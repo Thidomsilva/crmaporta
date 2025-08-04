@@ -17,15 +17,15 @@ import MainLayout from '@/components/main-layout';
 import { format, formatDistanceToNow } from 'date-fns';
 
 const priorityColors = {
-  High: 'bg-red-500/20 text-red-400 border-red-500/30',
-  Medium: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30',
-  Low: 'bg-green-500/20 text-green-400 border-green-500/30',
+  Alta: 'bg-red-500/20 text-red-400 border-red-500/30',
+  Média: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30',
+  Baixa: 'bg-green-500/20 text-green-400 border-green-500/30',
 };
 
 const statusColors = {
-  'To Do': 'bg-blue-500/20 text-blue-400 border-blue-500/30',
-  'In Progress': 'bg-purple-500/20 text-purple-400 border-purple-500/30',
-  Done: 'bg-gray-500/20 text-gray-400 border-gray-500/30',
+  'A Fazer': 'bg-blue-500/20 text-blue-400 border-blue-500/30',
+  'Em Progresso': 'bg-purple-500/20 text-purple-400 border-purple-500/30',
+  Concluído: 'bg-gray-500/20 text-gray-400 border-gray-500/30',
 };
 
 export default function TasksPage() {
@@ -36,36 +36,36 @@ export default function TasksPage() {
           <Tabs defaultValue="all">
             <div className="flex items-center">
               <TabsList>
-                <TabsTrigger value="all">All</TabsTrigger>
-                <TabsTrigger value="to-do">To Do</TabsTrigger>
-                <TabsTrigger value="in-progress">In Progress</TabsTrigger>
-                <TabsTrigger value="done">Done</TabsTrigger>
+                <TabsTrigger value="all">Todas</TabsTrigger>
+                <TabsTrigger value="to-do">A Fazer</TabsTrigger>
+                <TabsTrigger value="in-progress">Em Progresso</TabsTrigger>
+                <TabsTrigger value="done">Concluídas</TabsTrigger>
               </TabsList>
               <div className="ml-auto flex items-center gap-2">
                 <Button size="sm" variant="outline" className="h-8 gap-1">
                   <File className="h-3.5 w-3.5" />
-                  <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Export</span>
+                  <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Exportar</span>
                 </Button>
                 <Button size="sm" className="h-8 gap-1">
                   <PlusCircle className="h-3.5 w-3.5" />
-                  <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Add Task</span>
+                  <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Adicionar Tarefa</span>
                 </Button>
               </div>
             </div>
             <TabsContent value="all">
               <Card>
                 <CardHeader>
-                  <CardTitle>Tasks</CardTitle>
-                  <CardDescription>Manage your tasks and stay on top of your work.</CardDescription>
+                  <CardTitle>Tarefas</CardTitle>
+                  <CardDescription>Gerencie suas tarefas e mantenha-se em dia com seu trabalho.</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Task</TableHead>
+                        <TableHead>Tarefa</TableHead>
                         <TableHead>Status</TableHead>
-                        <TableHead>Priority</TableHead>
-                        <TableHead>Due Date</TableHead>
+                        <TableHead>Prioridade</TableHead>
+                        <TableHead>Data de Vencimento</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>

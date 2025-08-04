@@ -13,40 +13,40 @@ export default function SignupPage() {
             <div className='flex justify-center mb-4'>
                 <Logo />
             </div>
-          <CardTitle className="text-2xl">Sign Up</CardTitle>
-          <CardDescription>Enter your information to create an account</CardDescription>
+          <CardTitle className="text-2xl">Cadastre-se</CardTitle>
+          <CardDescription>Insira suas informações para criar uma conta</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid gap-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
-                <Label htmlFor="first-name">First name</Label>
+                <Label htmlFor="first-name">Nome</Label>
                 <Input id="first-name" placeholder="Max" required />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="last-name">Last name</Label>
+                <Label htmlFor="last-name">Sobrenome</Label>
                 <Input id="last-name" placeholder="Robinson" required />
               </div>
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" placeholder="m@example.com" required />
+              <Label htmlFor="email">E-mail</Label>
+              <Input id="email" type="email" placeholder="m@exemplo.com" required />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">Senha</Label>
               <Input id="password" type="password" />
             </div>
             <Button type="submit" className="w-full">
-              Create an account
+              Criar uma conta
             </Button>
             <Button variant="outline" className="w-full">
-              Sign up with Google
+              Cadastre-se com o Google
             </Button>
           </div>
           <div className="mt-4 text-center text-sm">
-            Already have an account?{' '}
+            Já tem uma conta?{' '}
             <Link href="/login" className="underline">
-              Login
+              Entrar
             </Link>
           </div>
         </CardContent>

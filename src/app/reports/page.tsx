@@ -8,18 +8,18 @@ export default function ReportsPage() {
       <div className="flex-1 space-y-4 p-4 sm:p-8">
         <div className="flex items-center justify-between space-y-2">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">Reports</h1>
+            <h1 className="text-3xl font-bold tracking-tight">Relatórios</h1>
             <p className="text-muted-foreground">
-              Analyze your sales performance and customer data.
+              Analise seu desempenho de vendas e dados de clientes.
             </p>
           </div>
         </div>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
             <Card className="col-span-4">
               <CardHeader>
-                <CardTitle>Conversion Funnel</CardTitle>
+                <CardTitle>Funil de Conversão</CardTitle>
                 <CardDescription>
-                  Track how leads are moving through your sales pipeline.
+                  Acompanhe como os leads estão se movendo pelo seu pipeline de vendas.
                 </CardDescription>
               </CardHeader>
               <CardContent className="pl-2">
@@ -28,14 +28,14 @@ export default function ReportsPage() {
             </Card>
              <Card className="col-span-3">
               <CardHeader>
-                <CardTitle>Coming Soon</CardTitle>
+                <CardTitle>Em Breve</CardTitle>
                 <CardDescription>
-                  More detailed reports are on the way.
+                  Relatórios mais detalhados estão a caminho.
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="h-[350px] w-full flex items-center justify-center bg-muted/50 rounded-lg">
-                    <p className="text-muted-foreground">Future reports will appear here.</p>
+                    <p className="text-muted-foreground">Futuros relatórios aparecerão aqui.</p>
                 </div>
               </CardContent>
             </Card>

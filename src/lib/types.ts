@@ -7,8 +7,8 @@ export type User = {
 export type Task = {
   id: string;
   title: string;
-  status: 'To Do' | 'In Progress' | 'Done';
-  priority: 'Low' | 'Medium' | 'High';
+  status: 'A Fazer' | 'Em Progresso' | 'Concluído';
+  priority: 'Baixa' | 'Média' | 'Alta';
   dueDate: Date;
 };
 
@@ -18,7 +18,7 @@ export type Lead = {
   company: string;
   value: number;
   avatar: string;
-  status: 'New Lead' | 'Contacted' | 'Proposal' | 'Negotiation' | 'Won' | 'Lost';
+  status: 'Novo Lead' | 'Contactado' | 'Proposta' | 'Negociação' | 'Ganhos' | 'Perdido';
 };
 
 export type Customer = {
@@ -27,13 +27,13 @@ export type Customer = {
   email: string;
   company: string;
   lastContacted: Date;
-  status: 'Active' | 'Churned' | 'Inactive';
+  status: 'Ativo' | 'Cancelado' | 'Inativo';
   avatar: string;
 };
 
 export type TimelineEvent = {
   id: string;
-  type: 'call' | 'email' | 'meeting' | 'note';
+  type: 'chamada' | 'email' | 'reuniao' | 'nota';
   title: string;
   description: string;
   date: Date;

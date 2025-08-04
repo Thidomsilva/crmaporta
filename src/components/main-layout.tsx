@@ -37,10 +37,10 @@ import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { Logo } from './logo';
 
 const navItems = [
-  { href: '/', icon: KanbanSquare, label: 'Dashboard' },
-  { href: '/tasks', icon: ListTodo, label: 'Tasks' },
-  { href: '/customers', icon: Users, label: 'Customers' },
-  { href: '/reports', icon: BarChart2, label: 'Reports' },
+  { href: '/', icon: KanbanSquare, label: 'Painel' },
+  { href: '/tasks', icon: ListTodo, label: 'Tarefas' },
+  { href: '/customers', icon: Users, label: 'Clientes' },
+  { href: '/reports', icon: BarChart2, label: 'Relatórios' },
 ];
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
@@ -78,20 +78,20 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
                   <AvatarFallback>AD</AvatarFallback>
                 </Avatar>
                 <div className="flex flex-col text-left group-data-[collapsible=icon]:hidden">
-                  <span className="text-sm font-medium">Admin User</span>
+                  <span className="text-sm font-medium">Usuário Admin</span>
                   <span className="text-xs text-muted-foreground">admin@aporta.com</span>
                 </div>
               </div>
             </DropdownMenuTrigger>
             <DropdownMenuContent side="right" align="start" className="w-56">
-              <DropdownMenuLabel>My Account</DropdownMenuLabel>
+              <DropdownMenuLabel>Minha Conta</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>Profile</DropdownMenuItem>
-              <DropdownMenuItem>Settings</DropdownMenuItem>
+              <DropdownMenuItem>Perfil</DropdownMenuItem>
+              <DropdownMenuItem>Configurações</DropdownMenuItem>
               <DropdownMenuSeparator />
                <Link href="/login">
                 <DropdownMenuItem>
-                  Log out
+                  Sair
                 </DropdownMenuItem>
               </Link>
             </DropdownMenuContent>
@@ -107,7 +107,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
                   type="search"
-                  placeholder="Search..."
+                  placeholder="Buscar..."
                   className="w-full appearance-none bg-muted pl-8 shadow-none md:w-2/3 lg:w-1/3"
                 />
               </div>
@@ -115,7 +115,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
           </div>
           <Button variant="ghost" size="icon" className="rounded-full">
             <Bell className="h-5 w-5" />
-            <span className="sr-only">Toggle notifications</span>
+            <span className="sr-only">Alternar notificações</span>
           </Button>
         </header>
         <main className="flex-1 overflow-auto">{children}</main>

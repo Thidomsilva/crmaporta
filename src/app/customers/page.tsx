@@ -10,9 +10,9 @@ import { format } from 'date-fns';
 import Link from 'next/link';
 
 const statusColors = {
-  Active: 'bg-green-500/20 text-green-400 border-green-500/30',
-  Churned: 'bg-red-500/20 text-red-400 border-red-500/30',
-  Inactive: 'bg-gray-500/20 text-gray-400 border-gray-500/30',
+  Ativo: 'bg-green-500/20 text-green-400 border-green-500/30',
+  Cancelado: 'bg-red-500/20 text-red-400 border-red-500/30',
+  Inativo: 'bg-gray-500/20 text-gray-400 border-gray-500/30',
 };
 
 export default function CustomersPage() {
@@ -21,17 +21,17 @@ export default function CustomersPage() {
       <div className="flex-1 space-y-4 p-4 sm:p-8">
         <div className="flex items-center justify-between space-y-2">
             <div>
-                <h1 className="text-3xl font-bold tracking-tight">Customers</h1>
-                <p className="text-muted-foreground">Here's a list of your customers.</p>
+                <h1 className="text-3xl font-bold tracking-tight">Clientes</h1>
+                <p className="text-muted-foreground">Aqui está uma lista de seus clientes.</p>
             </div>
           <div className="flex items-center gap-2">
             <Button size="sm" variant="outline" className="h-8 gap-1">
               <File className="h-3.5 w-3.5" />
-              <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Export</span>
+              <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Exportar</span>
             </Button>
             <Button size="sm" className="h-8 gap-1">
               <PlusCircle className="h-3.5 w-3.5" />
-              <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Add Customer</span>
+              <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Adicionar Cliente</span>
             </Button>
           </div>
         </div>
@@ -40,10 +40,10 @@ export default function CustomersPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Customer</TableHead>
+                  <TableHead>Cliente</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead>Company</TableHead>
-                  <TableHead>Last Contacted</TableHead>
+                  <TableHead>Empresa</TableHead>
+                  <TableHead>Último Contato</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

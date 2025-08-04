@@ -9,10 +9,10 @@ import { Phone, Mail, MessageSquare, Plus } from 'lucide-react';
 import { format } from 'date-fns';
 
 const eventIcons = {
-  call: <Phone className="h-4 w-4" />,
+  chamada: <Phone className="h-4 w-4" />,
   email: <Mail className="h-4 w-4" />,
-  meeting: <Users className="h-4 w-4" />,
-  note: <MessageSquare className="h-4 w-4" />,
+  reuniao: <Users className="h-4 w-4" />,
+  nota: <MessageSquare className="h-4 w-4" />,
 };
 
 import { Users } from 'lucide-react';
@@ -46,11 +46,11 @@ export default function CustomerProfilePage({ params }: { params: { id: string }
             </Card>
             <Card>
               <CardHeader>
-                <CardTitle>Details</CardTitle>
+                <CardTitle>Detalhes</CardTitle>
               </CardHeader>
               <CardContent className="space-y-2 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Email</span>
+                  <span className="text-muted-foreground">E-mail</span>
                   <span>{customer.email}</span>
                 </div>
                  <div className="flex justify-between">
@@ -58,7 +58,7 @@ export default function CustomerProfilePage({ params }: { params: { id: string }
                   <Badge variant="outline">{customer.status}</Badge>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Last Contact</span>
+                  <span className="text-muted-foreground">Último Contato</span>
                   <span>{format(customer.lastContacted, 'PPP')}</span>
                 </div>
               </CardContent>
@@ -68,10 +68,10 @@ export default function CustomerProfilePage({ params }: { params: { id: string }
           <div className="md:col-span-2">
             <Card>
               <CardHeader className="flex flex-row items-center justify-between">
-                <CardTitle>Activity Timeline</CardTitle>
+                <CardTitle>Linha do Tempo de Atividades</CardTitle>
                  <Button size="sm" className="gap-1">
                   <Plus className="h-4 w-4" />
-                  Add Activity
+                  Adicionar Atividade
                 </Button>
               </CardHeader>
               <CardContent>
@@ -86,7 +86,7 @@ export default function CustomerProfilePage({ params }: { params: { id: string }
                           <p className="font-semibold">{event.title}</p>
                           <p className="text-sm text-muted-foreground">{event.description}</p>
                           <div className="text-xs text-muted-foreground mt-1 flex justify-between">
-                            <span>by {event.user}</span>
+                            <span>por {event.user}</span>
                             <span>{format(event.date, 'PPp')}</span>
                           </div>
                       </div>

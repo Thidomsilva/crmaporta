@@ -8,7 +8,7 @@ import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '../ui/card';
 
-const columns: Lead['status'][] = ['New Lead', 'Contacted', 'Proposal', 'Negotiation', 'Won', 'Lost'];
+const columns: Lead['status'][] = ['Novo Lead', 'Contactado', 'Proposta', 'Negociação', 'Ganhos', 'Perdido'];
 
 const KanbanCard = ({ lead }: { lead: Lead }) => (
   <Card className="mb-4 bg-card/50 hover:bg-card/90 cursor-grab active:cursor-grabbing">
