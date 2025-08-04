@@ -25,9 +25,9 @@ const KanbanCard = ({ lead }: { lead: Lead }) => {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Card 
-          draggable 
-          onDragStart={handleDragStart} 
+        <Card
+          draggable
+          onDragStart={handleDragStart}
           className="mb-4 bg-card/50 hover:bg-card/90 cursor-grab active:cursor-grabbing"
         >
           <CardHeader className="p-4">
@@ -44,30 +44,30 @@ const KanbanCard = ({ lead }: { lead: Lead }) => {
           </CardHeader>
           <CardContent className="p-4 pt-0">
             <div className="flex items-center justify-between text-muted-foreground text-xs">
-                <div className="flex items-center text-sm text-primary">
-                    <DollarSign className="mr-1 h-4 w-4" />
-                    <span>{lead.value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+              <div className="flex items-center text-sm text-primary">
+                <DollarSign className="mr-1 h-4 w-4" />
+                <span>{lead.value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+              </div>
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-1">
+                  <MessageSquare className="h-3 w-3" />
+                  <span>{lead.comments.length}</span>
                 </div>
-                <div className="flex items-center gap-4">
-                    <div className="flex items-center gap-1">
-                        <MessageSquare className="h-3 w-3" />
-                        <span>{lead.comments.length}</span>
-                    </div>
-                     <div className="flex items-center gap-1">
-                        <Calendar className="h-3 w-3" />
-                        <span>{format(lead.openingDate, 'dd/MM')}</span>
-                    </div>
+                <div className="flex items-center gap-1">
+                  <Calendar className="h-3 w-3" />
+                  <span>{format(lead.openingDate, 'dd/MM')}</span>
                 </div>
+              </div>
             </div>
           </CardContent>
         </Card>
       </DialogTrigger>
-       <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-3">
             <Avatar className="h-9 w-9">
-                <AvatarImage src={`https://placehold.co/40x40/fec524/111111.png?text=${lead.name.charAt(0)}`} alt={lead.name} />
-                <AvatarFallback>{lead.name.charAt(0)}</AvatarFallback>
+              <AvatarImage src={`https://placehold.co/40x40/fec524/111111.png?text=${lead.name.charAt(0)}`} alt={lead.name} />
+              <AvatarFallback>{lead.name.charAt(0)}</AvatarFallback>
             </Avatar>
             <div>
               {lead.name}
@@ -76,14 +76,14 @@ const KanbanCard = ({ lead }: { lead: Lead }) => {
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
-            <div>
-                <h3 className="text-sm font-medium text-muted-foreground mb-2">Valor</h3>
-                <p className="font-semibold text-primary">{lead.value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p>
-            </div>
-            <div>
-                <h3 className="text-sm font-medium text-muted-foreground mb-2">Data de Abertura</h3>
-                <p>{format(lead.openingDate, 'PPP', { locale: ptBR })}</p>
-            </div>
+          <div>
+            <h3 className="text-sm font-medium text-muted-foreground mb-2">Valor</h3>
+            <p className="font-semibold text-primary">{lead.value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p>
+          </div>
+          <div>
+            <h3 className="text-sm font-medium text-muted-foreground mb-2">Data de Abertura</h3>
+            <p>{format(lead.openingDate, 'PPP', { locale: ptBR })}</p>
+          </div>
           <div>
             <h3 className="text-sm font-medium text-muted-foreground mb-2">Comentários / Tarefas</h3>
             <div className="space-y-2">
@@ -104,17 +104,17 @@ const KanbanCard = ({ lead }: { lead: Lead }) => {
   );
 };
 
-const KanbanColumn = ({ 
-  title, 
-  leads, 
-  onDrop 
-}: { 
-  title: Lead['status']; 
+const KanbanColumn = ({
+  title,
+  leads,
+  onDrop
+}: {
+  title: Lead['status'];
   leads: Lead[];
   onDrop: (status: Lead['status'], leadId: string) => void;
 }) => {
   const [isOver, setIsOver] = useState(false);
-  
+
   const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setIsOver(true);
@@ -128,34 +128,32 @@ const KanbanColumn = ({
     e.preventDefault();
     setIsOver(false);
     const leadId = e.dataTransfer.getData('leadId');
-    if(leadId) {
+    if (leadId) {
       onDrop(title, leadId);
     }
   };
 
   return (
-    <div 
-      className={`flex-shrink-0 w-80 rounded-lg transition-colors duration-200 ${isOver ? 'bg-muted/60' : ''}`}
+    <div
+      className={`flex flex-col h-full bg-muted/50 rounded-lg transition-colors duration-200 ${isOver ? 'bg-muted' : ''}`}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
-      <Card className="border-0 bg-transparent shadow-none">
-        <CardHeader className="p-2">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <CardTitle className="text-base font-semibold">{title}</CardTitle>
-              <Badge variant="secondary" className="rounded-full">{leads.length}</Badge>
-            </div>
-            <AddLeadDialog status={title} />
+      <CardHeader className="p-4 border-b">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <CardTitle className="text-base font-semibold">{title}</CardTitle>
+            <Badge variant="secondary" className="rounded-full">{leads.length}</Badge>
           </div>
-        </CardHeader>
-        <CardContent className="p-2 min-h-[200px]">
-          {leads.map((lead) => (
-            <KanbanCard key={lead.id} lead={lead} />
-          ))}
-        </CardContent>
-      </Card>
+          <AddLeadDialog status={title} />
+        </div>
+      </CardHeader>
+      <CardContent className="p-4 overflow-y-auto flex-1">
+        {leads.map((lead) => (
+          <KanbanCard key={lead.id} lead={lead} />
+        ))}
+      </CardContent>
     </div>
   );
 };
@@ -177,11 +175,11 @@ export default function KanbanBoard() {
   }));
 
   return (
-    <div className="flex gap-6 overflow-x-auto pb-4 -mx-4 px-4">
+    <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-7 gap-6 h-full">
       {groupedLeads.map(({ status, leads }) => (
-        <KanbanColumn 
-          key={status} 
-          title={status} 
+        <KanbanColumn
+          key={status}
+          title={status}
           leads={leads}
           onDrop={handleDrop}
         />
