@@ -21,7 +21,7 @@ export type Lead = {
   id: string;
   name: string;
   company: string;
-  value: number;
+  value?: number;
   avatar: string;
   status: 'Novo Lead' | 'Indicação de Cliente' | 'Reunião Agendada' | 'Conta Aberta' | 'Aporte Realizado' | 'Declinou/Contato Futuro' | 'Perdido';
   openingDate: Date;

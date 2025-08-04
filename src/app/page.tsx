@@ -13,7 +13,7 @@ import React from 'react';
 export default function DashboardPage() {
   const [leads, setLeads] = React.useState<Lead[]>(initialLeads);
 
-  const handleAddLead = (leadData: Omit<Lead, 'id' | 'openingDate' | 'comments' | 'avatar'>) => {
+  const handleAddLead = (leadData: Omit<Lead, 'id' | 'openingDate' | 'comments' | 'avatar' | 'value'>) => {
     const newLead: Lead = {
       ...leadData,
       id: `lead-${new Date().getTime()}`,
@@ -43,7 +43,7 @@ export default function DashboardPage() {
 
   return (
     <MainLayout>
-      <div className="flex flex-col h-full">
+      <div className="flex flex-col h-[calc(100vh-4rem)]">
         <div className="flex items-center justify-between space-y-2 p-4 sm:p-8 border-b">
           <h1 className="text-3xl font-bold tracking-tight">Oportunidades</h1>
           <AddLeadDialog status="Novo Lead" onAddLead={handleAddLead}>

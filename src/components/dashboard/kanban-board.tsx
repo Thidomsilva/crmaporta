@@ -11,7 +11,7 @@ import { Badge } from '../ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { format } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
+import { ptBR } from 'date-fns/locale/pt-BR';
 import { Input } from '../ui/input';
 import { Textarea } from '../ui/textarea';
 
@@ -81,10 +81,12 @@ const KanbanCard = ({
           </CardHeader>
           <CardContent className="p-4 pt-0">
             <div className="flex items-center justify-between text-muted-foreground text-xs">
-              <div className="flex items-center text-sm text-primary">
-                <span>{lead.value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
-              </div>
-              <div className="flex items-center gap-4">
+              {lead.status === 'Aporte Realizado' && lead.value && (
+                <div className="flex items-center text-sm text-primary">
+                  <span>{lead.value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
+                </div>
+              )}
+              <div className="flex items-center gap-4 ml-auto">
                 <div className="flex items-center gap-1">
                   <MessageSquare className="h-3 w-3" />
                   <span>{lead.comments.length}</span>
@@ -112,10 +114,12 @@ const KanbanCard = ({
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
-          <div>
-            <h3 className="text-sm font-medium text-muted-foreground mb-2">Valor</h3>
-            <p className="font-semibold text-primary">{lead.value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p>
-          </div>
+          {lead.status === 'Aporte Realizado' && lead.value && (
+            <div>
+              <h3 className="text-sm font-medium text-muted-foreground mb-2">Valor do Aporte</h3>
+              <p className="font-semibold text-primary">{lead.value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p>
+            </div>
+          )}
           <div>
             <h3 className="text-sm font-medium text-muted-foreground mb-2">Data de Abertura</h3>
             <p>{format(lead.openingDate, 'PPP', { locale: ptBR })}</p>
@@ -186,7 +190,7 @@ const KanbanColumn = ({
   leads: Lead[];
   onDrop: (status: Lead['status'], leadId: string) => void;
   onUpdateLead: (leadId: string, updatedLead: Partial<Lead>) => void;
-  onAddLead: (leadData: Omit<Lead, 'id' | 'openingDate' | 'comments' | 'avatar'>) => void;
+  onAddLead: (leadData: Omit<Lead, 'id' | 'openingDate' | 'comments' | 'avatar' | 'value'>) => void;
 }) => {
   const [isOver, setIsOver] = useState(false);
 
@@ -237,7 +241,7 @@ type KanbanBoardProps = {
     leads: Lead[];
     onDrop: (newStatus: Lead['status'], leadId: string) => void;
     onUpdateLead: (leadId: string, updatedLead: Partial<Lead>) => void;
-    onAddLead: (leadData: Omit<Lead, 'id' | 'openingDate' | 'comments' | 'avatar'>) => void;
+    onAddLead: (leadData: Omit<Lead, 'id' | 'openingDate' | 'comments' | 'avatar' | 'value'>) => void;
 }
 
 export default function KanbanBoard({ leads, onDrop, onUpdateLead, onAddLead }: KanbanBoardProps) {
