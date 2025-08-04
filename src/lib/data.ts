@@ -39,9 +39,9 @@ export const timelineEvents: TimelineEvent[] = [
 ];
 
 export const funnelData = [
-    { name: 'Novo Lead', value: 100, fill: 'hsl(var(--chart-5))' },
-    { name: 'Contactado', value: 78, fill: 'hsl(var(--chart-4))' },
-    { name: 'Proposta', value: 52, fill: 'hsl(var(--chart-3))' },
-    { name: 'Negociação', value: 34, fill: 'hsl(var(--chart-2))' },
-    { name: 'Ganhos', value: 21, fill: 'hsl(var(--chart-1))' },
+    { name: 'Novo Lead', value: 120, fill: 'hsl(var(--chart-5))' },
+    { name: 'Contactado', value: 90, fill: 'hsl(var(--chart-4))' },
+    { name: 'Proposta', value: 60, fill: 'hsl(var(--chart-3))' },
+    { name: 'Negociação', value: 35, fill: 'hsl(var(--chart-2))' },
+    { name: 'Ganhos', value: 15, fill: 'hsl(var(--chart-1))' },
 ];
