@@ -3,6 +3,7 @@ import type { Lead, Task, Customer, TimelineEvent } from './types';
 export const leads: Lead[] = [
   { id: 'lead-1', name: 'Alice Johnson', company: 'Innovate Inc.', value: 5000, avatar: '/avatars/01.png', status: 'Novo Lead' },
   { id: 'lead-2', name: 'Bob Williams', company: 'Tech Solutions', value: 7500, avatar: '/avatars/02.png', status: 'Novo Lead' },
+  { id: 'lead-9', name: 'Ivy Green', company: 'Client Referrals', value: 9500, avatar: '/avatars/04.png', status: 'Indicação de Cliente' },
   { id: 'lead-3', name: 'Charlie Brown', company: 'Creative LLC', value: 3000, avatar: '/avatars/03.png', status: 'Reunião Agendada' },
   { id: 'lead-4', name: 'Diana Miller', company: 'Data Systems', value: 12000, avatar: '/avatars/04.png', status: 'Conta Aberta' },
   { id: 'lead-5', name: 'Ethan Davis', company: 'Synergy Corp', value: 8200, avatar: '/avatars/05.png', status: 'Conta Aberta' },
@@ -40,6 +41,7 @@ export const timelineEvents: TimelineEvent[] = [
 
 export const funnelData = [
     { name: 'Novo Lead', value: 250, fill: 'hsl(var(--chart-5))' },
+    { name: 'Indicação de Cliente', value: 210, fill: 'hsl(var(--chart-5))' },
     { name: 'Reunião Agendada', value: 180, fill: 'hsl(var(--chart-4))' },
     { name: 'Conta Aberta', value: 120, fill: 'hsl(var(--chart-3))' },
     { name: 'Aporte Realizado', value: 60, fill: 'hsl(var(--chart-2))' },

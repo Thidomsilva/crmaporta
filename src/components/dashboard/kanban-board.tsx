@@ -5,11 +5,11 @@ import { DollarSign } from 'lucide-react';
 import { leads as initialLeads } from '@/lib/data';
 import type { Lead } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
-import { Badge } from '../ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import AddLeadDialog from './add-lead-dialog';
+import { Badge } from '../ui/badge';
 
-const columns: Lead['status'][] = ['Novo Lead', 'Reunião Agendada', 'Conta Aberta', 'Aporte Realizado', 'Declinou/Contato Futuro', 'Perdido'];
+const columns: Lead['status'][] = ['Novo Lead', 'Indicação de Cliente', 'Reunião Agendada', 'Conta Aberta', 'Aporte Realizado', 'Declinou/Contato Futuro', 'Perdido'];
 
 const KanbanCard = ({ lead }: { lead: Lead }) => {
   const handleDragStart = (e: DragEvent<HTMLDivElement>) => {

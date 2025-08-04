@@ -20,7 +20,7 @@ interface AddLeadDialogProps {
     children?: React.ReactNode;
 }
 
-const columns: Lead['status'][] = ['Novo Lead', 'Reunião Agendada', 'Conta Aberta', 'Aporte Realizado', 'Declinou/Contato Futuro', 'Perdido'];
+const columns: Lead['status'][] = ['Novo Lead', 'Indicação de Cliente', 'Reunião Agendada', 'Conta Aberta', 'Aporte Realizado', 'Declinou/Contato Futuro', 'Perdido'];
 
 export default function AddLeadDialog({ status, children }: AddLeadDialogProps) {
   const trigger = children ? children : (
