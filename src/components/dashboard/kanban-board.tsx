@@ -1,8 +1,8 @@
+
 'use client';
 
 import React, { useState, DragEvent } from 'react';
 import { MessageSquare, Calendar, Plus, Trash2, Edit, Save } from 'lucide-react';
-import { leads as initialLeads } from '@/lib/data';
 import type { Lead } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
@@ -70,7 +70,7 @@ const KanbanCard = ({
           <CardHeader className="p-4">
             <div className="flex items-center space-x-3">
               <Avatar className="h-9 w-9">
-                <AvatarImage src={`https://placehold.co/40x40/fec524/111111.png?text=${lead.name.charAt(0)}`} alt={lead.name} />
+                <AvatarImage src={lead.avatar} alt={lead.name} />
                 <AvatarFallback>{lead.name.charAt(0)}</AvatarFallback>
               </Avatar>
               <div className="flex flex-col">
@@ -102,7 +102,7 @@ const KanbanCard = ({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-3">
             <Avatar className="h-9 w-9">
-              <AvatarImage src={`https://placehold.co/40x40/fec524/111111.png?text=${lead.name.charAt(0)}`} alt={lead.name} />
+              <AvatarImage src={lead.avatar} alt={lead.name} />
               <AvatarFallback>{lead.name.charAt(0)}</AvatarFallback>
             </Avatar>
             <div>
@@ -179,12 +179,14 @@ const KanbanColumn = ({
   title,
   leads,
   onDrop,
-  onUpdateLead
+  onUpdateLead,
+  onAddLead
 }: {
   title: Lead['status'];
   leads: Lead[];
   onDrop: (status: Lead['status'], leadId: string) => void;
   onUpdateLead: (leadId: string, updatedLead: Partial<Lead>) => void;
+  onAddLead: (leadData: Omit<Lead, 'id' | 'openingDate' | 'comments' | 'avatar'>) => void;
 }) => {
   const [isOver, setIsOver] = useState(false);
 
@@ -219,7 +221,7 @@ const KanbanColumn = ({
             <CardTitle className="text-base font-semibold">{title}</CardTitle>
             <Badge variant="secondary" className="rounded-full">{leads.length}</Badge>
           </div>
-          <AddLeadDialog status={title} />
+          <AddLeadDialog status={title} onAddLead={onAddLead} />
         </div>
       </CardHeader>
       <CardContent className="p-4 overflow-y-auto flex-1">
@@ -231,24 +233,14 @@ const KanbanColumn = ({
   );
 };
 
-export default function KanbanBoard() {
-  const [leads, setLeads] = useState<Lead[]>(initialLeads);
+type KanbanBoardProps = {
+    leads: Lead[];
+    onDrop: (newStatus: Lead['status'], leadId: string) => void;
+    onUpdateLead: (leadId: string, updatedLead: Partial<Lead>) => void;
+    onAddLead: (leadData: Omit<Lead, 'id' | 'openingDate' | 'comments' | 'avatar'>) => void;
+}
 
-  const handleDrop = (newStatus: Lead['status'], leadId: string) => {
-    setLeads(currentLeads =>
-      currentLeads.map(lead =>
-        lead.id === leadId ? { ...lead, status: newStatus } : lead
-      )
-    );
-  };
-
-  const handleUpdateLead = (leadId: string, updatedLead: Partial<Lead>) => {
-    setLeads(currentLeads =>
-        currentLeads.map(lead =>
-            lead.id === leadId ? { ...lead, ...updatedLead } : lead
-        )
-    );
-  };
+export default function KanbanBoard({ leads, onDrop, onUpdateLead, onAddLead }: KanbanBoardProps) {
 
   const groupedLeads = columns.map(status => ({
     status,
@@ -262,8 +254,9 @@ export default function KanbanBoard() {
           key={status}
           title={status}
           leads={leads}
-          onDrop={handleDrop}
-          onUpdateLead={handleUpdateLead}
+          onDrop={onDrop}
+          onUpdateLead={onUpdateLead}
+          onAddLead={onAddLead}
         />
       ))}
     </div>

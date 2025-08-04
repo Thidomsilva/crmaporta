@@ -1,3 +1,6 @@
+
+'use client';
+
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,16 +16,23 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Lead } from "@/lib/types";
 import { PlusCircle } from "lucide-react";
-import React from "react";
+import React, { useState } from "react";
 
-interface AddLeadDialogProps {
+type AddLeadDialogProps = {
     status: Lead['status'];
     children?: React.ReactNode;
+    onAddLead: (leadData: Omit<Lead, 'id' | 'openingDate' | 'comments' | 'avatar'>) => void;
 }
 
 const columns: Lead['status'][] = ['Novo Lead', 'Indicação de Cliente', 'Reunião Agendada', 'Conta Aberta', 'Aporte Realizado', 'Declinou/Contato Futuro', 'Perdido'];
 
-export default function AddLeadDialog({ status, children }: AddLeadDialogProps) {
+export default function AddLeadDialog({ status, children, onAddLead }: AddLeadDialogProps) {
+    const [isOpen, setIsOpen] = useState(false);
+    const [name, setName] = useState('');
+    const [company, setCompany] = useState('');
+    const [value, setValue] = useState('');
+    const [currentStatus, setCurrentStatus] = useState(status);
+
   const trigger = children ? children : (
     <DialogTrigger asChild>
         <Button variant="ghost" size="icon">
@@ -30,8 +40,25 @@ export default function AddLeadDialog({ status, children }: AddLeadDialogProps) 
         </Button>
     </DialogTrigger>
   );
+
+  const handleSubmit = () => {
+    if (name && company && value) {
+        onAddLead({
+            name,
+            company,
+            value: Number(value),
+            status: currentStatus,
+        });
+        setIsOpen(false);
+        setName('');
+        setCompany('');
+        setValue('');
+        setCurrentStatus(status);
+    }
+  }
+
   return (
-    <Dialog>
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
         {trigger}
       </DialogTrigger>
@@ -47,25 +74,25 @@ export default function AddLeadDialog({ status, children }: AddLeadDialogProps) 
             <Label htmlFor="name" className="text-right">
               Nome
             </Label>
-            <Input id="name" placeholder="Nome do Lead" className="col-span-3" />
+            <Input id="name" placeholder="Nome do Lead" className="col-span-3" value={name} onChange={(e) => setName(e.target.value)} />
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="company" className="text-right">
               Empresa
             </Label>
-            <Input id="company" placeholder="Nome da Empresa" className="col-span-3" />
+            <Input id="company" placeholder="Nome da Empresa" className="col-span-3" value={company} onChange={(e) => setCompany(e.target.value)} />
           </div>
            <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="value" className="text-right">
               Valor
             </Label>
-            <Input id="value" type="number" placeholder="5000" className="col-span-3" />
+            <Input id="value" type="number" placeholder="5000" className="col-span-3" value={value} onChange={(e) => setValue(e.target.value)} />
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="status" className="text-right">
               Status
             </Label>
-            <Select defaultValue={status}>
+            <Select defaultValue={status} onValueChange={(value: Lead['status']) => setCurrentStatus(value)}>
                 <SelectTrigger className="col-span-3">
                     <SelectValue />
                 </SelectTrigger>
@@ -76,7 +103,7 @@ export default function AddLeadDialog({ status, children }: AddLeadDialogProps) 
           </div>
         </div>
         <DialogFooter>
-          <Button type="submit">Salvar Lead</Button>
+          <Button type="submit" onClick={handleSubmit}>Salvar Lead</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
