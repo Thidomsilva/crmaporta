@@ -11,7 +11,7 @@ import { Badge } from '../ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { format } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
+import { ptBR } from 'date-fns/locale/pt-BR';
 import { Input } from '../ui/input';
 import { Textarea } from '../ui/textarea';
 
@@ -35,20 +35,20 @@ const KanbanCard = ({
   
   const handleAddComment = () => {
     if (newComment.trim()) {
-      const updatedComments = [...lead.comments, newComment.trim()];
+      const updatedComments = [...lead.comments, { text: newComment.trim(), date: new Date() }];
       onUpdateLead(lead.id, { comments: updatedComments });
       setNewComment('');
     }
   };
 
   const handleEditComment = (index: number) => {
-    setEditingComment({ index, text: lead.comments[index] });
+    setEditingComment({ index, text: lead.comments[index].text });
   };
   
   const handleSaveComment = (index: number) => {
     if (editingComment) {
       const updatedComments = [...lead.comments];
-      updatedComments[index] = editingComment.text;
+      updatedComments[index] = { ...updatedComments[index], text: editingComment.text };
       onUpdateLead(lead.id, { comments: updatedComments });
       setEditingComment(null);
     }
@@ -133,7 +133,10 @@ const KanbanCard = ({
                       className="bg-background"
                     />
                   ) : (
-                    <p>{comment}</p>
+                    <div>
+                      <p>{comment.text}</p>
+                      <p className="text-xs text-muted-foreground mt-1">{format(comment.date, 'Pp', { locale: ptBR })}</p>
+                    </div>
                   )}
                   <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                     {editingComment?.index === index ? (

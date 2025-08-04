@@ -12,6 +12,11 @@ export type Task = {
   dueDate: Date;
 };
 
+export type Comment = {
+    text: string;
+    date: Date;
+}
+
 export type Lead = {
   id: string;
   name: string;
@@ -20,7 +25,7 @@ export type Lead = {
   avatar: string;
   status: 'Novo Lead' | 'Indicação de Cliente' | 'Reunião Agendada' | 'Conta Aberta' | 'Aporte Realizado' | 'Declinou/Contato Futuro' | 'Perdido';
   openingDate: Date;
-  comments: string[];
+  comments: Comment[];
 };
 
 export type Customer = {

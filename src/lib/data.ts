@@ -1,15 +1,15 @@
 import type { Lead, Task, Customer, TimelineEvent } from './types';
 
 export const leads: Lead[] = [
-  { id: 'lead-1', name: 'Alice Johnson', company: 'Innovate Inc.', value: 5000, avatar: '/avatars/01.png', status: 'Novo Lead', openingDate: new Date(2024, 6, 1), comments: ['Primeiro contato realizado. Mostraram interesse na plataforma de análise.'] },
+  { id: 'lead-1', name: 'Alice Johnson', company: 'Innovate Inc.', value: 5000, avatar: '/avatars/01.png', status: 'Novo Lead', openingDate: new Date(2024, 6, 1), comments: [{ text: 'Primeiro contato realizado. Mostraram interesse na plataforma de análise.', date: new Date(2024, 6, 1, 10, 30) }] },
   { id: 'lead-2', name: 'Bob Williams', company: 'Tech Solutions', value: 7500, avatar: '/avatars/02.png', status: 'Novo Lead', openingDate: new Date(2024, 6, 2), comments: [] },
-  { id: 'lead-9', name: 'Ivy Green', company: 'Client Referrals', value: 9500, avatar: '/avatars/04.png', status: 'Indicação de Cliente', openingDate: new Date(2024, 6, 3), comments: ['Indicado por "Apex Industries". Prioridade alta.'] },
-  { id: 'lead-3', name: 'Charlie Brown', company: 'Creative LLC', value: 3000, avatar: '/avatars/03.png', status: 'Reunião Agendada', openingDate: new Date(2024, 5, 15), comments: ['Reunião de demonstração agendada para 15/07.'] },
-  { id: 'lead-4', name: 'Diana Miller', company: 'Data Systems', value: 12000, avatar: '/avatars/04.png', status: 'Conta Aberta', openingDate: new Date(2024, 5, 10), comments: ['Proposta enviada. Aguardando feedback da equipe técnica.'] },
-  { id: 'lead-5', name: 'Ethan Davis', company: 'Synergy Corp', value: 8200, avatar: '/avatars/05.png', status: 'Conta Aberta', openingDate: new Date(2024, 5, 5), comments: ['Equipe de sinergia interessada no produto.'] },
-  { id: 'lead-6', name: 'Fiona Garcia', company: 'Global Net', value: 6000, avatar: '/avatars/01.png', status: 'Aporte Realizado', openingDate: new Date(2024, 4, 20), comments: ['Negociação concluída. Contrato assinado.'] },
-  { id: 'lead-7', name: 'George Rodriguez', company: 'Apex Industries', value: 25000, avatar: '/avatars/02.png', status: 'Declinou/Contato Futuro', openingDate: new Date(2024, 4, 1), comments: ['Optaram por uma solução interna. Tentar contato novamente em 6 meses.'] },
-  { id: 'lead-8', name: 'Hannah Wilson', company: 'Momentum Co.', value: 4500, avatar: '/avatars/03.png', status: 'Perdido', openingDate: new Date(2024, 3, 25), comments: ['Escolheram um concorrente por causa do preço.'] },
+  { id: 'lead-9', name: 'Ivy Green', company: 'Client Referrals', value: 9500, avatar: '/avatars/04.png', status: 'Indicação de Cliente', openingDate: new Date(2024, 6, 3), comments: [{ text: 'Indicado por "Apex Industries". Prioridade alta.', date: new Date(2024, 6, 3, 14, 0) }] },
+  { id: 'lead-3', name: 'Charlie Brown', company: 'Creative LLC', value: 3000, avatar: '/avatars/03.png', status: 'Reunião Agendada', openingDate: new Date(2024, 5, 15), comments: [{ text: 'Reunião de demonstração agendada para 15/07.', date: new Date(2024, 5, 15, 11, 0) }] },
+  { id: 'lead-4', name: 'Diana Miller', company: 'Data Systems', value: 12000, avatar: '/avatars/04.png', status: 'Conta Aberta', openingDate: new Date(2024, 5, 10), comments: [{text: 'Proposta enviada. Aguardando feedback da equipe técnica.', date: new Date(2024, 5, 10, 16, 45)}] },
+  { id: 'lead-5', name: 'Ethan Davis', company: 'Synergy Corp', value: 8200, avatar: '/avatars/05.png', status: 'Conta Aberta', openingDate: new Date(2024, 5, 5), comments: [{text: 'Equipe de sinergia interessada no produto.', date: new Date(2024, 5, 5, 9, 20)}] },
+  { id: 'lead-6', name: 'Fiona Garcia', company: 'Global Net', value: 6000, avatar: '/avatars/01.png', status: 'Aporte Realizado', openingDate: new Date(2024, 4, 20), comments: [{text: 'Negociação concluída. Contrato assinado.', date: new Date(2024, 4, 20, 18, 0)}] },
+  { id: 'lead-7', name: 'George Rodriguez', company: 'Apex Industries', value: 25000, avatar: '/avatars/02.png', status: 'Declinou/Contato Futuro', openingDate: new Date(2024, 4, 1), comments: [{text: 'Optaram por uma solução interna. Tentar contato novamente em 6 meses.', date: new Date(2024, 4, 1, 12, 10)}] },
+  { id: 'lead-8', name: 'Hannah Wilson', company: 'Momentum Co.', value: 4500, avatar: '/avatars/03.png', status: 'Perdido', openingDate: new Date(2024, 3, 25), comments: [{text: 'Escolheram um concorrente por causa do preço.', date: new Date()}] },
 ];
 
 export const tasks: Task[] = [
