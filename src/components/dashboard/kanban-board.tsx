@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, DragEvent } from 'react';
-import { DollarSign, MessageSquare, Calendar } from 'lucide-react';
+import { DollarSign, MessageSquare, Calendar, Plus, Trash2, Edit, Save } from 'lucide-react';
 import { leads as initialLeads } from '@/lib/data';
 import type { Lead } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
@@ -12,14 +12,51 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { Input } from '../ui/input';
+import { Textarea } from '../ui/textarea';
 
 const columns: Lead['status'][] = ['Novo Lead', 'Indicação de Cliente', 'Reunião Agendada', 'Conta Aberta', 'Aporte Realizado', 'Declinou/Contato Futuro', 'Perdido'];
 
-const KanbanCard = ({ lead }: { lead: Lead }) => {
+const KanbanCard = ({ 
+  lead,
+  onUpdateLead,
+}: { 
+  lead: Lead,
+  onUpdateLead: (leadId: string, updatedLead: Partial<Lead>) => void 
+}) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [newComment, setNewComment] = useState('');
+  const [editingComment, setEditingComment] = useState<{ index: number; text: string } | null>(null);
+
 
   const handleDragStart = (e: DragEvent<HTMLDivElement>) => {
     e.dataTransfer.setData('leadId', lead.id);
+  };
+  
+  const handleAddComment = () => {
+    if (newComment.trim()) {
+      const updatedComments = [...lead.comments, newComment.trim()];
+      onUpdateLead(lead.id, { comments: updatedComments });
+      setNewComment('');
+    }
+  };
+
+  const handleEditComment = (index: number) => {
+    setEditingComment({ index, text: lead.comments[index] });
+  };
+  
+  const handleSaveComment = (index: number) => {
+    if (editingComment) {
+      const updatedComments = [...lead.comments];
+      updatedComments[index] = editingComment.text;
+      onUpdateLead(lead.id, { comments: updatedComments });
+      setEditingComment(null);
+    }
+  };
+
+  const handleDeleteComment = (index: number) => {
+    const updatedComments = lead.comments.filter((_, i) => i !== index);
+    onUpdateLead(lead.id, { comments: updatedComments });
   };
 
   return (
@@ -87,15 +124,47 @@ const KanbanCard = ({ lead }: { lead: Lead }) => {
           <div>
             <h3 className="text-sm font-medium text-muted-foreground mb-2">Comentários / Tarefas</h3>
             <div className="space-y-2">
-              {lead.comments.length > 0 ? (
-                lead.comments.map((comment, index) => (
-                  <div key={index} className="text-sm p-3 rounded-md bg-muted/50 border">
-                    {comment}
+              {lead.comments.map((comment, index) => (
+                <div key={index} className="text-sm p-3 rounded-md bg-muted/50 border group relative">
+                  {editingComment?.index === index ? (
+                    <Textarea 
+                      value={editingComment.text}
+                      onChange={(e) => setEditingComment({ ...editingComment, text: e.target.value })}
+                      className="bg-background"
+                    />
+                  ) : (
+                    <p>{comment}</p>
+                  )}
+                  <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                    {editingComment?.index === index ? (
+                       <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleSaveComment(index)}>
+                        <Save className="h-4 w-4" />
+                      </Button>
+                    ) : (
+                      <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleEditComment(index)}>
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                    )}
+                     <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleDeleteComment(index)}>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
                   </div>
-                ))
-              ) : (
+                </div>
+              ))}
+              {lead.comments.length === 0 && (
                 <p className="text-sm text-muted-foreground">Nenhum comentário ainda.</p>
               )}
+            </div>
+             <div className="mt-4 flex gap-2">
+                <Input 
+                    value={newComment}
+                    onChange={(e) => setNewComment(e.target.value)}
+                    placeholder="Adicionar um novo comentário..."
+                    onKeyDown={(e) => e.key === 'Enter' && handleAddComment()}
+                />
+                <Button onClick={handleAddComment} size="icon">
+                    <Plus className="h-4 w-4" />
+                </Button>
             </div>
           </div>
         </div>
@@ -107,11 +176,13 @@ const KanbanCard = ({ lead }: { lead: Lead }) => {
 const KanbanColumn = ({
   title,
   leads,
-  onDrop
+  onDrop,
+  onUpdateLead
 }: {
   title: Lead['status'];
   leads: Lead[];
   onDrop: (status: Lead['status'], leadId: string) => void;
+  onUpdateLead: (leadId: string, updatedLead: Partial<Lead>) => void;
 }) => {
   const [isOver, setIsOver] = useState(false);
 
@@ -151,7 +222,7 @@ const KanbanColumn = ({
       </CardHeader>
       <CardContent className="p-4 overflow-y-auto flex-1">
         {leads.map((lead) => (
-          <KanbanCard key={lead.id} lead={lead} />
+          <KanbanCard key={lead.id} lead={lead} onUpdateLead={onUpdateLead}/>
         ))}
       </CardContent>
     </div>
@@ -169,6 +240,14 @@ export default function KanbanBoard() {
     );
   };
 
+  const handleUpdateLead = (leadId: string, updatedLead: Partial<Lead>) => {
+    setLeads(currentLeads =>
+        currentLeads.map(lead =>
+            lead.id === leadId ? { ...lead, ...updatedLead } : lead
+        )
+    );
+  };
+
   const groupedLeads = columns.map(status => ({
     status,
     leads: leads.filter(lead => lead.status === status),
@@ -182,6 +261,7 @@ export default function KanbanBoard() {
           title={status}
           leads={leads}
           onDrop={handleDrop}
+          onUpdateLead={handleUpdateLead}
         />
       ))}
     </div>
