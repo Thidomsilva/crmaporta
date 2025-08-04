@@ -1,0 +1,72 @@
+'use client';
+
+import { DollarSign, PlusCircle } from 'lucide-react';
+import { leads } from '@/lib/data';
+import type { Lead } from '@/lib/types';
+import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
+import { Badge } from '../ui/badge';
+import { Button } from '../ui/button';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '../ui/card';
+
+const columns: Lead['status'][] = ['New Lead', 'Contacted', 'Proposal', 'Negotiation', 'Won', 'Lost'];
+
+const KanbanCard = ({ lead }: { lead: Lead }) => (
+  <Card className="mb-4 bg-card/50 hover:bg-card/90 cursor-grab active:cursor-grabbing">
+    <CardHeader className="p-4">
+      <div className="flex items-center space-x-3">
+        <Avatar className="h-9 w-9">
+          <AvatarImage src={`https://placehold.co/40x40/fec524/111111.png?text=${lead.name.charAt(0)}`} alt={lead.name} />
+          <AvatarFallback>{lead.name.charAt(0)}</AvatarFallback>
+        </Avatar>
+        <div className="flex flex-col">
+          <CardTitle className="text-base font-medium">{lead.name}</CardTitle>
+          <p className="text-sm text-muted-foreground">{lead.company}</p>
+        </div>
+      </div>
+    </CardHeader>
+    <CardContent className="p-4 pt-0">
+      <div className="flex items-center text-sm text-primary">
+        <DollarSign className="mr-1 h-4 w-4" />
+        <span>{lead.value.toLocaleString()}</span>
+      </div>
+    </CardContent>
+  </Card>
+);
+
+const KanbanColumn = ({ title, leads }: { title: Lead['status']; leads: Lead[] }) => (
+  <div className="flex-shrink-0 w-80">
+    <Card className="border-0 bg-transparent">
+      <CardHeader className="p-2">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <CardTitle className="text-base font-semibold">{title}</CardTitle>
+            <Badge variant="secondary" className="rounded-full">{leads.length}</Badge>
+          </div>
+          <Button variant="ghost" size="icon">
+            <PlusCircle className="h-5 w-5 text-muted-foreground" />
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent className="p-2">
+        {leads.map((lead) => (
+          <KanbanCard key={lead.id} lead={lead} />
+        ))}
+      </CardContent>
+    </Card>
+  </div>
+);
+
+export default function KanbanBoard() {
+  const groupedLeads = columns.map(status => ({
+    status,
+    leads: leads.filter(lead => lead.status === status),
+  }));
+
+  return (
+    <div className="flex gap-6 overflow-x-auto pb-4">
+      {groupedLeads.map(({ status, leads }) => (
+        <KanbanColumn key={status} title={status} leads={leads} />
+      ))}
+    </div>
+  );
+}
