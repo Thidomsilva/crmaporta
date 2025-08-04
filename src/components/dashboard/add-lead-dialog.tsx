@@ -13,20 +13,25 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Lead } from "@/lib/types";
 import { PlusCircle } from "lucide-react";
+import React from "react";
 
 interface AddLeadDialogProps {
     status: Lead['status'];
+    children?: React.ReactNode;
 }
 
 const columns: Lead['status'][] = ['Novo Lead', 'Contactado', 'Proposta', 'Negociação', 'Ganhos', 'Perdido'];
 
-export default function AddLeadDialog({ status }: AddLeadDialogProps) {
+export default function AddLeadDialog({ status, children }: AddLeadDialogProps) {
+  const trigger = children ? children : (
+    <Button variant="ghost" size="icon">
+        <PlusCircle className="h-5 w-5 text-muted-foreground" />
+    </Button>
+  );
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="icon">
-            <PlusCircle className="h-5 w-5 text-muted-foreground" />
-        </Button>
+        {trigger}
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
