@@ -27,7 +27,7 @@ const KanbanCard = ({ lead }: { lead: Lead }) => (
     <CardContent className="p-4 pt-0">
       <div className="flex items-center text-sm text-primary">
         <DollarSign className="mr-1 h-4 w-4" />
-        <span>{lead.value.toLocaleString()}</span>
+        <span>{lead.value.toLocaleString('pt-BR')}</span>
       </div>
     </CardContent>
   </Card>
