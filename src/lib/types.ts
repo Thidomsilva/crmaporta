@@ -19,6 +19,8 @@ export type Lead = {
   value: number;
   avatar: string;
   status: 'Novo Lead' | 'Indicação de Cliente' | 'Reunião Agendada' | 'Conta Aberta' | 'Aporte Realizado' | 'Declinou/Contato Futuro' | 'Perdido';
+  openingDate: Date;
+  comments: string[];
 };
 
 export type Customer = {

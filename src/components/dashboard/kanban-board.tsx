@@ -1,46 +1,106 @@
 'use client';
 
 import React, { useState, DragEvent } from 'react';
-import { DollarSign } from 'lucide-react';
+import { DollarSign, MessageSquare, Calendar } from 'lucide-react';
 import { leads as initialLeads } from '@/lib/data';
 import type { Lead } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import AddLeadDialog from './add-lead-dialog';
 import { Badge } from '../ui/badge';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 
 const columns: Lead['status'][] = ['Novo Lead', 'Indicação de Cliente', 'Reunião Agendada', 'Conta Aberta', 'Aporte Realizado', 'Declinou/Contato Futuro', 'Perdido'];
 
 const KanbanCard = ({ lead }: { lead: Lead }) => {
+  const [isOpen, setIsOpen] = useState(false);
+
   const handleDragStart = (e: DragEvent<HTMLDivElement>) => {
     e.dataTransfer.setData('leadId', lead.id);
   };
 
   return (
-    <Card 
-      draggable 
-      onDragStart={handleDragStart} 
-      className="mb-4 bg-card/50 hover:bg-card/90 cursor-grab active:cursor-grabbing"
-    >
-      <CardHeader className="p-4">
-        <div className="flex items-center space-x-3">
-          <Avatar className="h-9 w-9">
-            <AvatarImage src={`https://placehold.co/40x40/fec524/111111.png?text=${lead.name.charAt(0)}`} alt={lead.name} />
-            <AvatarFallback>{lead.name.charAt(0)}</AvatarFallback>
-          </Avatar>
-          <div className="flex flex-col">
-            <CardTitle className="text-base font-medium">{lead.name}</CardTitle>
-            <p className="text-sm text-muted-foreground">{lead.company}</p>
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogTrigger asChild>
+        <Card 
+          draggable 
+          onDragStart={handleDragStart} 
+          className="mb-4 bg-card/50 hover:bg-card/90 cursor-grab active:cursor-grabbing"
+        >
+          <CardHeader className="p-4">
+            <div className="flex items-center space-x-3">
+              <Avatar className="h-9 w-9">
+                <AvatarImage src={`https://placehold.co/40x40/fec524/111111.png?text=${lead.name.charAt(0)}`} alt={lead.name} />
+                <AvatarFallback>{lead.name.charAt(0)}</AvatarFallback>
+              </Avatar>
+              <div className="flex flex-col">
+                <CardTitle className="text-base font-medium">{lead.name}</CardTitle>
+                <p className="text-sm text-muted-foreground">{lead.company}</p>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="p-4 pt-0">
+            <div className="flex items-center justify-between text-muted-foreground text-xs">
+                <div className="flex items-center text-sm text-primary">
+                    <DollarSign className="mr-1 h-4 w-4" />
+                    <span>{lead.value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                </div>
+                <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-1">
+                        <MessageSquare className="h-3 w-3" />
+                        <span>{lead.comments.length}</span>
+                    </div>
+                     <div className="flex items-center gap-1">
+                        <Calendar className="h-3 w-3" />
+                        <span>{format(lead.openingDate, 'dd/MM')}</span>
+                    </div>
+                </div>
+            </div>
+          </CardContent>
+        </Card>
+      </DialogTrigger>
+       <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-3">
+            <Avatar className="h-9 w-9">
+                <AvatarImage src={`https://placehold.co/40x40/fec524/111111.png?text=${lead.name.charAt(0)}`} alt={lead.name} />
+                <AvatarFallback>{lead.name.charAt(0)}</AvatarFallback>
+            </Avatar>
+            <div>
+              {lead.name}
+              <p className="text-sm font-normal text-muted-foreground">{lead.company}</p>
+            </div>
+          </DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4">
+            <div>
+                <h3 className="text-sm font-medium text-muted-foreground mb-2">Valor</h3>
+                <p className="font-semibold text-primary">{lead.value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p>
+            </div>
+            <div>
+                <h3 className="text-sm font-medium text-muted-foreground mb-2">Data de Abertura</h3>
+                <p>{format(lead.openingDate, 'PPP', { locale: ptBR })}</p>
+            </div>
+          <div>
+            <h3 className="text-sm font-medium text-muted-foreground mb-2">Comentários / Tarefas</h3>
+            <div className="space-y-2">
+              {lead.comments.length > 0 ? (
+                lead.comments.map((comment, index) => (
+                  <div key={index} className="text-sm p-3 rounded-md bg-muted/50 border">
+                    {comment}
+                  </div>
+                ))
+              ) : (
+                <p className="text-sm text-muted-foreground">Nenhum comentário ainda.</p>
+              )}
+            </div>
           </div>
         </div>
-      </CardHeader>
-      <CardContent className="p-4 pt-0">
-        <div className="flex items-center text-sm text-primary">
-          <DollarSign className="mr-1 h-4 w-4" />
-          <span>{lead.value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-        </div>
-      </CardContent>
-    </Card>
+      </DialogContent>
+    </Dialog>
   );
 };
 
