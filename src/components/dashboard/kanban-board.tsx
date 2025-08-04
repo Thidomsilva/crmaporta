@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, DragEvent } from 'react';
-import { DollarSign, MessageSquare, Calendar, Plus, Trash2, Edit, Save } from 'lucide-react';
+import { MessageSquare, Calendar, Plus, Trash2, Edit, Save } from 'lucide-react';
 import { leads as initialLeads } from '@/lib/data';
 import type { Lead } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
@@ -11,7 +11,7 @@ import { Badge } from '../ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { format } from 'date-fns';
-import { ptBR } from 'date-fns/locale/pt-BR';
+import { ptBR } from 'date-fns/locale';
 import { Input } from '../ui/input';
 import { Textarea } from '../ui/textarea';
 
@@ -82,8 +82,7 @@ const KanbanCard = ({
           <CardContent className="p-4 pt-0">
             <div className="flex items-center justify-between text-muted-foreground text-xs">
               <div className="flex items-center text-sm text-primary">
-                <DollarSign className="mr-1 h-4 w-4" />
-                <span>{lead.value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                <span>{lead.value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
               </div>
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-1">
@@ -135,7 +134,7 @@ const KanbanCard = ({
                   ) : (
                     <div>
                       <p>{comment.text}</p>
-                      <p className="text-xs text-muted-foreground mt-1">{format(comment.date, 'Pp', { locale: ptBR })}</p>
+                      <p className="text-xs text-muted-foreground mt-1">{format(comment.date, 'PPp', { locale: ptBR })}</p>
                     </div>
                   )}
                   <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
