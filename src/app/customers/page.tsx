@@ -8,6 +8,7 @@ import MainLayout from '@/components/main-layout';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { format } from 'date-fns';
 import Link from 'next/link';
+import AddCustomerDialog from '@/components/customers/add-customer-dialog';
 
 const statusColors = {
   Ativo: 'bg-green-500/20 text-green-400 border-green-500/30',
@@ -29,10 +30,7 @@ export default function CustomersPage() {
               <File className="h-3.5 w-3.5" />
               <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Exportar</span>
             </Button>
-            <Button size="sm" className="h-8 gap-1">
-              <PlusCircle className="h-3.5 w-3.5" />
-              <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Adicionar Cliente</span>
-            </Button>
+            <AddCustomerDialog />
           </div>
         </div>
         <Card>

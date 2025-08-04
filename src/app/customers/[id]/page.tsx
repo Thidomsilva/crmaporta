@@ -5,8 +5,10 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Phone, Mail, MessageSquare, Plus } from 'lucide-react';
+import { Phone, Mail, MessageSquare, Plus, Users } from 'lucide-react';
 import { format } from 'date-fns';
+import Link from 'next/link';
+import AddActivityDialog from '@/components/customers/add-activity-dialog';
 
 const eventIcons = {
   chamada: <Phone className="h-4 w-4" />,
@@ -14,8 +16,6 @@ const eventIcons = {
   reuniao: <Users className="h-4 w-4" />,
   nota: <MessageSquare className="h-4 w-4" />,
 };
-
-import { Users } from 'lucide-react';
 
 export default function CustomerProfilePage({ params }: { params: { id: string } }) {
   const customer = customers.find((c) => c.id === `cust-${params.id}`);
@@ -38,8 +38,12 @@ export default function CustomerProfilePage({ params }: { params: { id: string }
                 <h2 className="text-2xl font-bold">{customer.name}</h2>
                 <p className="text-muted-foreground">{customer.company}</p>
                 <div className="flex justify-center gap-2 mt-4">
-                  <Button variant="outline" size="icon"><Phone className="h-4 w-4" /></Button>
-                  <Button variant="outline" size="icon"><Mail className="h-4 w-4" /></Button>
+                  <Button asChild variant="outline" size="icon">
+                    <a href={`tel:${customer.phone}`}><Phone className="h-4 w-4" /></a>
+                  </Button>
+                  <Button asChild variant="outline" size="icon">
+                    <a href={`mailto:${customer.email}`}><Mail className="h-4 w-4" /></a>
+                  </Button>
                   <Button variant="outline" size="icon"><MessageSquare className="h-4 w-4" /></Button>
                 </div>
               </CardContent>
@@ -52,6 +56,10 @@ export default function CustomerProfilePage({ params }: { params: { id: string }
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">E-mail</span>
                   <span>{customer.email}</span>
+                </div>
+                <div className="flex justify-between">
+                   <span className="text-muted-foreground">Telefone</span>
+                   <span>{customer.phone}</span>
                 </div>
                  <div className="flex justify-between">
                   <span className="text-muted-foreground">Status</span>
@@ -69,10 +77,7 @@ export default function CustomerProfilePage({ params }: { params: { id: string }
             <Card>
               <CardHeader className="flex flex-row items-center justify-between">
                 <CardTitle>Linha do Tempo de Atividades</CardTitle>
-                 <Button size="sm" className="gap-1">
-                  <Plus className="h-4 w-4" />
-                  Adicionar Atividade
-                </Button>
+                <AddActivityDialog />
               </CardHeader>
               <CardContent>
                 <div className="relative pl-6">

@@ -29,6 +29,7 @@ export type Customer = {
   lastContacted: Date;
   status: 'Ativo' | 'Cancelado' | 'Inativo';
   avatar: string;
+  phone: string;
 };
 
 export type TimelineEvent = {

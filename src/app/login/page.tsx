@@ -31,8 +31,8 @@ export default function LoginPage() {
               </div>
               <Input id="password" type="password" required />
             </div>
-            <Button type="submit" className="w-full">
-              Entrar
+            <Button asChild type="submit" className="w-full">
+              <Link href="/">Entrar</Link>
             </Button>
             <Button variant="outline" className="w-full">
               Entrar com Google

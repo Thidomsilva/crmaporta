@@ -23,10 +23,10 @@ export const tasks: Task[] = [
 ];
 
 export const customers: Customer[] = [
-  { id: 'cust-1', name: 'George Rodriguez', email: 'george@apex.com', company: 'Apex Industries', lastContacted: new Date(new Date().setDate(new Date().getDate() - 5)), status: 'Ativo', avatar: '/avatars/02.png' },
-  { id: 'cust-2', name: 'Samantha Lee', email: 'samantha@quantum.io', company: 'Quantum Dynamics', lastContacted: new Date(new Date().setDate(new Date().getDate() - 12)), status: 'Ativo', avatar: '/avatars/04.png' },
-  { id: 'cust-3', name: 'Hannah Wilson', email: 'hannah@momentum.co', company: 'Momentum Co.', lastContacted: new Date(new Date().setDate(new Date().getDate() - 30)), status: 'Cancelado', avatar: '/avatars/03.png' },
-  { id: 'cust-4', name: 'David Chen', email: 'david@summit.com', company: 'Summit Solutions', lastContacted: new Date(new Date().setDate(new Date().getDate() - 65)), status: 'Inativo', avatar: '/avatars/05.png' },
+  { id: 'cust-1', name: 'George Rodriguez', email: 'george@apex.com', company: 'Apex Industries', lastContacted: new Date(new Date().setDate(new Date().getDate() - 5)), status: 'Ativo', avatar: '/avatars/02.png', phone: '123-456-7890' },
+  { id: 'cust-2', name: 'Samantha Lee', email: 'samantha@quantum.io', company: 'Quantum Dynamics', lastContacted: new Date(new Date().setDate(new Date().getDate() - 12)), status: 'Ativo', avatar: '/avatars/04.png', phone: '123-456-7891' },
+  { id: 'cust-3', name: 'Hannah Wilson', email: 'hannah@momentum.co', company: 'Momentum Co.', lastContacted: new Date(new Date().setDate(new Date().getDate() - 30)), status: 'Cancelado', avatar: '/avatars/03.png', phone: '123-456-7892' },
+  { id: 'cust-4', name: 'David Chen', email: 'david@summit.com', company: 'Summit Solutions', lastContacted: new Date(new Date().setDate(new Date().getDate() - 65)), status: 'Inativo', avatar: '/avatars/05.png', phone: '123-456-7893' },
 ];
 
 export const timelineEvents: TimelineEvent[] = [

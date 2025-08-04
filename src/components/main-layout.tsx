@@ -56,7 +56,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
           <SidebarMenu>
             {navItems.map((item) => (
               <SidebarMenuItem key={item.href}>
-                <SidebarMenuButton
+                 <SidebarMenuButton
                   asChild
                   isActive={pathname === item.href}
                   tooltip={item.label}
@@ -90,11 +90,9 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
               <DropdownMenuItem>Perfil</DropdownMenuItem>
               <DropdownMenuItem>Configurações</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <Link href="/login">
-                <DropdownMenuItem>
-                  Sair
-                </DropdownMenuItem>
-              </Link>
+              <DropdownMenuItem asChild>
+                <Link href="/login">Sair</Link>
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </SidebarFooter>

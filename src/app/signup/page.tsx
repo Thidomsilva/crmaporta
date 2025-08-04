@@ -36,8 +36,8 @@ export default function SignupPage() {
               <Label htmlFor="password">Senha</Label>
               <Input id="password" type="password" />
             </div>
-            <Button type="submit" className="w-full">
-              Criar uma conta
+            <Button asChild type="submit" className="w-full">
+              <Link href="/">Criar uma conta</Link>
             </Button>
             <Button variant="outline" className="w-full">
               Cadastre-se com o Google

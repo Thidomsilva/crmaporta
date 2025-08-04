@@ -14,7 +14,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { tasks } from '@/lib/data';
 import MainLayout from '@/components/main-layout';
-import { format, formatDistanceToNow } from 'date-fns';
+import { formatDistanceToNow } from 'date-fns';
+import AddTaskDialog from '@/components/tasks/add-task-dialog';
 
 const priorityColors = {
   Alta: 'bg-red-500/20 text-red-400 border-red-500/30',
@@ -46,10 +47,7 @@ export default function TasksPage() {
                   <File className="h-3.5 w-3.5" />
                   <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Exportar</span>
                 </Button>
-                <Button size="sm" className="h-8 gap-1">
-                  <PlusCircle className="h-3.5 w-3.5" />
-                  <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Adicionar Tarefa</span>
-                </Button>
+                <AddTaskDialog />
               </div>
             </div>
             <TabsContent value="all">

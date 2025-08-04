@@ -1,12 +1,12 @@
 'use client';
 
-import { DollarSign, PlusCircle } from 'lucide-react';
+import { DollarSign } from 'lucide-react';
 import { leads } from '@/lib/data';
 import type { Lead } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { Badge } from '../ui/badge';
-import { Button } from '../ui/button';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '../ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
+import AddLeadDialog from './add-lead-dialog';
 
 const columns: Lead['status'][] = ['Novo Lead', 'Contactado', 'Proposta', 'Negociação', 'Ganhos', 'Perdido'];
 
@@ -42,9 +42,7 @@ const KanbanColumn = ({ title, leads }: { title: Lead['status']; leads: Lead[] }
             <CardTitle className="text-base font-semibold">{title}</CardTitle>
             <Badge variant="secondary" className="rounded-full">{leads.length}</Badge>
           </div>
-          <Button variant="ghost" size="icon">
-            <PlusCircle className="h-5 w-5 text-muted-foreground" />
-          </Button>
+          <AddLeadDialog status={title} />
         </div>
       </CardHeader>
       <CardContent className="p-2">
