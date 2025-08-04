@@ -3,11 +3,11 @@ import type { Lead, Task, Customer, TimelineEvent } from './types';
 export const leads: Lead[] = [
   { id: 'lead-1', name: 'Alice Johnson', company: 'Innovate Inc.', value: 5000, avatar: '/avatars/01.png', status: 'Novo Lead' },
   { id: 'lead-2', name: 'Bob Williams', company: 'Tech Solutions', value: 7500, avatar: '/avatars/02.png', status: 'Novo Lead' },
-  { id: 'lead-3', name: 'Charlie Brown', company: 'Creative LLC', value: 3000, avatar: '/avatars/03.png', status: 'Contactado' },
-  { id: 'lead-4', name: 'Diana Miller', company: 'Data Systems', value: 12000, avatar: '/avatars/04.png', status: 'Proposta' },
-  { id: 'lead-5', name: 'Ethan Davis', company: 'Synergy Corp', value: 8200, avatar: '/avatars/05.png', status: 'Proposta' },
-  { id: 'lead-6', name: 'Fiona Garcia', company: 'Global Net', value: 6000, avatar: '/avatars/01.png', status: 'Negociação' },
-  { id: 'lead-7', name: 'George Rodriguez', company: 'Apex Industries', value: 25000, avatar: '/avatars/02.png', status: 'Ganhos' },
+  { id: 'lead-3', name: 'Charlie Brown', company: 'Creative LLC', value: 3000, avatar: '/avatars/03.png', status: 'Reunião Agendada' },
+  { id: 'lead-4', name: 'Diana Miller', company: 'Data Systems', value: 12000, avatar: '/avatars/04.png', status: 'Conta Aberta' },
+  { id: 'lead-5', name: 'Ethan Davis', company: 'Synergy Corp', value: 8200, avatar: '/avatars/05.png', status: 'Conta Aberta' },
+  { id: 'lead-6', name: 'Fiona Garcia', company: 'Global Net', value: 6000, avatar: '/avatars/01.png', status: 'Aporte Realizado' },
+  { id: 'lead-7', name: 'George Rodriguez', company: 'Apex Industries', value: 25000, avatar: '/avatars/02.png', status: 'Declinou/Contato Futuro' },
   { id: 'lead-8', name: 'Hannah Wilson', company: 'Momentum Co.', value: 4500, avatar: '/avatars/03.png', status: 'Perdido' },
 ];
 
@@ -39,9 +39,9 @@ export const timelineEvents: TimelineEvent[] = [
 ];
 
 export const funnelData = [
-    { name: 'Novo Lead', value: 120, fill: 'hsl(var(--chart-5))' },
-    { name: 'Contactado', value: 90, fill: 'hsl(var(--chart-4))' },
-    { name: 'Proposta', value: 60, fill: 'hsl(var(--chart-3))' },
-    { name: 'Negociação', value: 35, fill: 'hsl(var(--chart-2))' },
-    { name: 'Ganhos', value: 15, fill: 'hsl(var(--chart-1))' },
+    { name: 'Novo Lead', value: 250, fill: 'hsl(var(--chart-5))' },
+    { name: 'Reunião Agendada', value: 180, fill: 'hsl(var(--chart-4))' },
+    { name: 'Conta Aberta', value: 120, fill: 'hsl(var(--chart-3))' },
+    { name: 'Aporte Realizado', value: 60, fill: 'hsl(var(--chart-2))' },
+    { name: 'Declinou/Contato Futuro', value: 25, fill: 'hsl(var(--chart-1))' },
 ];

@@ -20,13 +20,15 @@ interface AddLeadDialogProps {
     children?: React.ReactNode;
 }
 
-const columns: Lead['status'][] = ['Novo Lead', 'Contactado', 'Proposta', 'Negociação', 'Ganhos', 'Perdido'];
+const columns: Lead['status'][] = ['Novo Lead', 'Reunião Agendada', 'Conta Aberta', 'Aporte Realizado', 'Declinou/Contato Futuro', 'Perdido'];
 
 export default function AddLeadDialog({ status, children }: AddLeadDialogProps) {
   const trigger = children ? children : (
-    <Button variant="ghost" size="icon">
-        <PlusCircle className="h-5 w-5 text-muted-foreground" />
-    </Button>
+    <DialogTrigger asChild>
+        <Button variant="ghost" size="icon">
+            <PlusCircle className="h-5 w-5 text-muted-foreground" />
+        </Button>
+    </DialogTrigger>
   );
   return (
     <Dialog>

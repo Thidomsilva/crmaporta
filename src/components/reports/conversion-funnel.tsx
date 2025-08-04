@@ -3,6 +3,9 @@
 import { Funnel, FunnelChart, LabelList, ResponsiveContainer, Tooltip } from 'recharts';
 import { funnelData } from '@/lib/data';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
+import { Lead } from '@/lib/types';
+
+const funnelChartData = funnelData.filter(d => d.name !== 'Perdido');
 
 export default function ConversionFunnel() {
   return (
@@ -14,7 +17,7 @@ export default function ConversionFunnel() {
                         cursor={{ fill: 'hsl(var(--muted))' }}
                         content={<ChartTooltipContent />}
                     />
-                    <Funnel dataKey="value" data={funnelData} isAnimationActive>
+                    <Funnel dataKey="value" data={funnelChartData} isAnimationActive>
                     <LabelList
                         position="right"
                         dataKey="name"

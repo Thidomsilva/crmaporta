@@ -9,7 +9,7 @@ import { Badge } from '../ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import AddLeadDialog from './add-lead-dialog';
 
-const columns: Lead['status'][] = ['Novo Lead', 'Contactado', 'Proposta', 'Negociação', 'Ganhos', 'Perdido'];
+const columns: Lead['status'][] = ['Novo Lead', 'Reunião Agendada', 'Conta Aberta', 'Aporte Realizado', 'Declinou/Contato Futuro', 'Perdido'];
 
 const KanbanCard = ({ lead }: { lead: Lead }) => {
   const handleDragStart = (e: DragEvent<HTMLDivElement>) => {
@@ -37,7 +37,7 @@ const KanbanCard = ({ lead }: { lead: Lead }) => {
       <CardContent className="p-4 pt-0">
         <div className="flex items-center text-sm text-primary">
           <DollarSign className="mr-1 h-4 w-4" />
-          <span>{lead.value.toLocaleString('pt-BR')}</span>
+          <span>{lead.value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
         </div>
       </CardContent>
     </Card>
@@ -53,12 +53,20 @@ const KanbanColumn = ({
   leads: Lead[];
   onDrop: (status: Lead['status'], leadId: string) => void;
 }) => {
+  const [isOver, setIsOver] = useState(false);
+  
   const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
+    setIsOver(true);
+  };
+
+  const handleDragLeave = () => {
+    setIsOver(false);
   };
 
   const handleDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
+    setIsOver(false);
     const leadId = e.dataTransfer.getData('leadId');
     if(leadId) {
       onDrop(title, leadId);
@@ -67,11 +75,12 @@ const KanbanColumn = ({
 
   return (
     <div 
-      className="flex-shrink-0 w-80"
+      className={`flex-shrink-0 w-80 rounded-lg transition-colors duration-200 ${isOver ? 'bg-muted/60' : ''}`}
       onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
-      <Card className="border-0 bg-transparent">
+      <Card className="border-0 bg-transparent shadow-none">
         <CardHeader className="p-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -108,7 +117,7 @@ export default function KanbanBoard() {
   }));
 
   return (
-    <div className="flex gap-6 overflow-x-auto pb-4">
+    <div className="flex gap-6 overflow-x-auto pb-4 -mx-4 px-4">
       {groupedLeads.map(({ status, leads }) => (
         <KanbanColumn 
           key={status} 
