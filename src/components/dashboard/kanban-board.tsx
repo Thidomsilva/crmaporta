@@ -51,7 +51,7 @@ const KanbanColumn = ({
 }: { 
   title: Lead['status']; 
   leads: Lead[];
-  onDrop: (status: Lead['status']) => void;
+  onDrop: (status: Lead['status'], leadId: string) => void;
 }) => {
   const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -59,7 +59,10 @@ const KanbanColumn = ({
 
   const handleDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
-    onDrop(title);
+    const leadId = e.dataTransfer.getData('leadId');
+    if(leadId) {
+      onDrop(title, leadId);
+    }
   };
 
   return (
@@ -111,43 +114,9 @@ export default function KanbanBoard() {
           key={status} 
           title={status} 
           leads={leads}
-          onDrop={(newStatus) => {
-            const leadId = (window as any).draggedLeadId;
-            if (leadId) {
-                handleDrop(newStatus, leadId);
-                (window as any).draggedLeadId = null;
-            }
-          }}
+          onDrop={handleDrop}
         />
       ))}
     </div>
   );
-}
-
-// A bit of a hack to get around DataTransfer limitations
-if (typeof window !== 'undefined') {
-    document.addEventListener('dragstart', (e) => {
-        if (e.target && (e.target as HTMLElement).closest('[draggable]')) {
-            const leadId = (e.target as HTMLElement).closest('[data-lead-id]')?.getAttribute('data-lead-id');
-             (window as any).draggedLeadId = (e.target as any).dataset.leadId;
-        }
-    });
-
-    // We need to set the lead id on the card itself to be able to retrieve it.
-    // This is a workaround since dataTransfer.getData is not reliable in all browsers/frameworks.
-    const originalDragStart = HTMLDivElement.prototype.ondragstart;
-    HTMLDivElement.prototype.ondragstart = function (e) {
-        if (this.attributes.getNamedItem('draggable')) {
-            const cardElement = this.closest<HTMLElement>('.mb-4.bg-card\\/50');
-            const leadId = (window as any).draggedLeadId; 
-            if (cardElement && leadId) {
-                e.dataTransfer?.setData('leadId', leadId);
-            }
-        }
-
-        if (originalDragStart) {
-            return originalDragStart.apply(this, [e]);
-        }
-        return true;
-    }
 }
