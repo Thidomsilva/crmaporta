@@ -1,7 +1,7 @@
 
 'use client';
 
-import { File, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
+import { File, MoreHorizontal, Pencil, PlusCircle, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -173,7 +173,7 @@ export default function TasksPage() {
             description: "A tarefa foi removida com sucesso.",
         });
     } catch (error) {
-        console.error("Error deleting task:", error);
+        console.error("Error deleting task: ", error);
         toast({
             title: "Erro ao excluir tarefa",
             description: "Não foi possível remover a tarefa.",
