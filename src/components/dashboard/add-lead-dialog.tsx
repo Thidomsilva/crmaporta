@@ -21,7 +21,7 @@ import React, { useState } from "react";
 type AddLeadDialogProps = {
     status: Lead['status'];
     children?: React.ReactNode;
-    onAddLead: (leadData: Omit<Lead, 'id' | 'openingDate' | 'comments' | 'avatar' | 'value'>) => void;
+    onAddLead: (leadData: Omit<Lead, 'id' | 'openingDate' | 'comments' | 'avatar'>) => void;
 }
 
 const columns: Lead['status'][] = ['Novo Lead', 'Indicação de Cliente', 'Reunião Agendada', 'Conta Aberta', 'Aporte Realizado', 'Declinou/Contato Futuro', 'Perdido'];
@@ -30,6 +30,7 @@ export default function AddLeadDialog({ status, children, onAddLead }: AddLeadDi
     const [isOpen, setIsOpen] = useState(false);
     const [name, setName] = useState('');
     const [company, setCompany] = useState('');
+    const [value, setValue] = useState<number | undefined>(undefined)
     const [currentStatus, setCurrentStatus] = useState(status);
 
   const trigger = children ? children : (
@@ -42,14 +43,19 @@ export default function AddLeadDialog({ status, children, onAddLead }: AddLeadDi
 
   const handleSubmit = () => {
     if (name && company) {
-        onAddLead({
+        const leadData: Omit<Lead, 'id' | 'openingDate' | 'comments' | 'avatar'> = {
             name,
             company,
             status: currentStatus,
-        });
+        };
+        if(currentStatus === 'Aporte Realizado' && value) {
+            leadData.value = value;
+        }
+        onAddLead(leadData);
         setIsOpen(false);
         setName('');
         setCompany('');
+        setValue(undefined);
         setCurrentStatus(status);
     }
   }
@@ -79,6 +85,14 @@ export default function AddLeadDialog({ status, children, onAddLead }: AddLeadDi
             </Label>
             <Input id="company" placeholder="Nome da Empresa" className="col-span-3" value={company} onChange={(e) => setCompany(e.target.value)} />
           </div>
+           {currentStatus === 'Aporte Realizado' && (
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="value" className="text-right">
+                Valor
+              </Label>
+              <Input id="value" type="number" placeholder="5000" className="col-span-3" value={value || ''} onChange={(e) => setValue(parseFloat(e.target.value))} />
+            </div>
+          )}
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="status" className="text-right">
               Status

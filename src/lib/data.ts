@@ -1,17 +1,5 @@
 import type { Lead, Task, Customer, TimelineEvent } from './types';
 
-export const leads: Lead[] = [
-  { id: 'lead-1', name: 'Alice Johnson', company: 'Innovate Inc.', avatar: `https://placehold.co/40x40/fec524/111111.png?text=A`, status: 'Novo Lead', openingDate: new Date(2024, 6, 1), comments: [{ text: 'Primeiro contato realizado. Mostraram interesse na plataforma de análise.', date: new Date(2024, 6, 1, 10, 30) }] },
-  { id: 'lead-2', name: 'Bob Williams', company: 'Tech Solutions', avatar: `https://placehold.co/40x40/fec524/111111.png?text=B`, status: 'Novo Lead', openingDate: new Date(2024, 6, 2), comments: [] },
-  { id: 'lead-9', name: 'Ivy Green', company: 'Client Referrals', avatar: `https://placehold.co/40x40/fec524/111111.png?text=I`, status: 'Indicação de Cliente', openingDate: new Date(2024, 6, 3), comments: [{ text: 'Indicado por "Apex Industries". Prioridade alta.', date: new Date(2024, 6, 3, 14, 0) }] },
-  { id: 'lead-3', name: 'Charlie Brown', company: 'Creative LLC', avatar: `https://placehold.co/40x40/fec524/111111.png?text=C`, status: 'Reunião Agendada', openingDate: new Date(2024, 5, 15), comments: [{ text: 'Reunião de demonstração agendada para 15/07.', date: new Date(2024, 5, 15, 11, 0) }] },
-  { id: 'lead-4', name: 'Diana Miller', company: 'Data Systems', avatar: `https://placehold.co/40x40/fec524/111111.png?text=D`, status: 'Conta Aberta', openingDate: new Date(2024, 5, 10), comments: [{text: 'Proposta enviada. Aguardando feedback da equipe técnica.', date: new Date(2024, 5, 10, 16, 45)}] },
-  { id: 'lead-5', name: 'Ethan Davis', company: 'Synergy Corp', avatar: `https://placehold.co/40x40/fec524/111111.png?text=E`, status: 'Conta Aberta', openingDate: new Date(2024, 5, 5), comments: [{text: 'Equipe de sinergia interessada no produto.', date: new Date(2024, 5, 5, 9, 20)}] },
-  { id: 'lead-6', name: 'Fiona Garcia', company: 'Global Net', value: 6000, avatar: `https://placehold.co/40x40/fec524/111111.png?text=F`, status: 'Aporte Realizado', openingDate: new Date(2024, 4, 20), comments: [{text: 'Negociação concluída. Contrato assinado.', date: new Date(2024, 4, 20, 18, 0)}] },
-  { id: 'lead-7', name: 'George Rodriguez', company: 'Apex Industries', avatar: `https://placehold.co/40x40/fec524/111111.png?text=G`, status: 'Declinou/Contato Futuro', openingDate: new Date(2024, 4, 1), comments: [{text: 'Optaram por uma solução interna. Tentar contato novamente em 6 meses.', date: new Date(2024, 4, 1, 12, 10)}] },
-  { id: 'lead-8', name: 'Hannah Wilson', company: 'Momentum Co.', avatar: `https://placehold.co/40x40/fec524/111111.png?text=H`, status: 'Perdido', openingDate: new Date(2024, 3, 25), comments: [{text: 'Escolheram um concorrente por causa do preço.', date: new Date()}] },
-];
-
 export const tasks: Task[] = [
   { id: 'task-1', title: 'Follow up com Innovate Inc.', status: 'A Fazer', priority: 'Alta', dueDate: new Date(new Date().setDate(new Date().getDate() + 1)) },
   { id: 'task-2', title: 'Preparar proposta para Tech Solutions', status: 'Em Progresso', priority: 'Alta', dueDate: new Date(new Date().setDate(new Date().getDate() + 3)) },

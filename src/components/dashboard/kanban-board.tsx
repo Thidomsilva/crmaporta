@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useState, DragEvent } from 'react';
-import { MessageSquare, Calendar, Plus, Trash2, Edit, Save } from 'lucide-react';
+import { MessageSquare, Calendar, Plus, Trash2, Edit, Save, DollarSign } from 'lucide-react';
 import type { Lead } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
@@ -14,6 +14,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale/pt-BR';
 import { Input } from '../ui/input';
 import { Textarea } from '../ui/textarea';
+import { Timestamp } from 'firebase/firestore';
 
 const columns: Lead['status'][] = ['Novo Lead', 'Indicação de Cliente', 'Reunião Agendada', 'Conta Aberta', 'Aporte Realizado', 'Declinou/Contato Futuro', 'Perdido'];
 
@@ -58,6 +59,10 @@ const KanbanCard = ({
     const updatedComments = lead.comments.filter((_, i) => i !== index);
     onUpdateLead(lead.id, { comments: updatedComments });
   };
+  
+  const toDate = (date: Date | Timestamp): Date => {
+    return date instanceof Timestamp ? date.toDate() : date;
+  }
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
@@ -80,9 +85,9 @@ const KanbanCard = ({
             </div>
           </CardHeader>
           <CardContent className="p-4 pt-0">
-            <div className="flex items-center justify-between text-muted-foreground text-xs">
+             <div className="flex items-center justify-between text-muted-foreground text-xs">
               {lead.status === 'Aporte Realizado' && lead.value && (
-                <div className="flex items-center text-sm text-primary">
+                <div className="flex items-center text-sm text-primary font-semibold">
                   <span>{lead.value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
                 </div>
               )}
@@ -93,7 +98,7 @@ const KanbanCard = ({
                 </div>
                 <div className="flex items-center gap-1">
                   <Calendar className="h-3 w-3" />
-                  <span>{format(lead.openingDate, 'dd/MM')}</span>
+                  <span>{format(toDate(lead.openingDate), 'dd/MM')}</span>
                 </div>
               </div>
             </div>
@@ -114,15 +119,15 @@ const KanbanCard = ({
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
-          {lead.status === 'Aporte Realizado' && lead.value && (
-            <div>
+          {lead.status === 'Aporte Realizado' && (
+             <div>
               <h3 className="text-sm font-medium text-muted-foreground mb-2">Valor do Aporte</h3>
-              <p className="font-semibold text-primary">{lead.value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p>
+               <p className="font-semibold text-primary">{lead.value ? lead.value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : 'N/A'}</p>
             </div>
           )}
           <div>
             <h3 className="text-sm font-medium text-muted-foreground mb-2">Data de Abertura</h3>
-            <p>{format(lead.openingDate, 'PPP', { locale: ptBR })}</p>
+            <p>{format(toDate(lead.openingDate), 'PPP', { locale: ptBR })}</p>
           </div>
           <div>
             <h3 className="text-sm font-medium text-muted-foreground mb-2">Comentários / Tarefas</h3>
@@ -138,7 +143,7 @@ const KanbanCard = ({
                   ) : (
                     <div>
                       <p>{comment.text}</p>
-                      <p className="text-xs text-muted-foreground mt-1">{format(comment.date, 'PPp', { locale: ptBR })}</p>
+                      <p className="text-xs text-muted-foreground mt-1">{format(toDate(comment.date), 'PPp', { locale: ptBR })}</p>
                     </div>
                   )}
                   <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -188,11 +193,14 @@ const KanbanColumn = ({
 }: {
   title: Lead['status'];
   leads: Lead[];
-  onDrop: (status: Lead['status'], leadId: string) => void;
+  onDrop: (status: Lead['status'], leadId: string, value?: number) => void;
   onUpdateLead: (leadId: string, updatedLead: Partial<Lead>) => void;
-  onAddLead: (leadData: Omit<Lead, 'id' | 'openingDate' | 'comments' | 'avatar' | 'value'>) => void;
+  onAddLead: (leadData: Omit<Lead, 'id' | 'openingDate' | 'comments' | 'avatar'>) => void;
 }) => {
   const [isOver, setIsOver] = useState(false);
+  const [isValueDialogOpen, setIsValueDialogOpen] = useState(false);
+  const [currentLeadId, setCurrentLeadId] = useState<string | null>(null);
+  const [aporteValue, setAporteValue] = useState<number | undefined>(undefined);
 
   const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -208,40 +216,76 @@ const KanbanColumn = ({
     setIsOver(false);
     const leadId = e.dataTransfer.getData('leadId');
     if (leadId) {
-      onDrop(title, leadId);
+       if (title === 'Aporte Realizado') {
+        setCurrentLeadId(leadId);
+        setIsValueDialogOpen(true);
+      } else {
+        onDrop(title, leadId);
+      }
     }
+  };
+  
+  const handleSaveAporte = () => {
+    if (currentLeadId) {
+      onDrop('Aporte Realizado', currentLeadId, aporteValue);
+    }
+    setIsValueDialogOpen(false);
+    setCurrentLeadId(null);
+    setAporteValue(undefined);
   };
 
   return (
-    <div
-      className={`flex flex-col h-full bg-muted/50 rounded-lg transition-colors duration-200 ${isOver ? 'bg-muted' : ''}`}
-      onDragOver={handleDragOver}
-      onDragLeave={handleDragLeave}
-      onDrop={handleDrop}
-    >
-      <CardHeader className="p-4 border-b">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <CardTitle className="text-base font-semibold">{title}</CardTitle>
-            <Badge variant="secondary" className="rounded-full">{leads.length}</Badge>
+    <>
+      <div
+        className={`flex flex-col h-full bg-muted/50 rounded-lg transition-colors duration-200 ${isOver ? 'bg-muted' : ''}`}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+      >
+        <CardHeader className="p-4 border-b">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <CardTitle className="text-base font-semibold">{title}</CardTitle>
+              <Badge variant="secondary" className="rounded-full">{leads.length}</Badge>
+            </div>
+            <AddLeadDialog status={title} onAddLead={onAddLead} />
           </div>
-          <AddLeadDialog status={title} onAddLead={onAddLead} />
-        </div>
-      </CardHeader>
-      <CardContent className="p-4 overflow-y-auto flex-1">
-        {leads.map((lead) => (
-          <KanbanCard key={lead.id} lead={lead} onUpdateLead={onUpdateLead}/>
-        ))}
-      </CardContent>
-    </div>
+        </CardHeader>
+        <CardContent className="p-4 overflow-y-auto flex-1">
+          {leads.map((lead) => (
+            <KanbanCard key={lead.id} lead={lead} onUpdateLead={onUpdateLead}/>
+          ))}
+        </CardContent>
+      </div>
+      <Dialog open={isValueDialogOpen} onOpenChange={setIsValueDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Informar Valor do Aporte</DialogTitle>
+            <DialogDescription>
+              Por favor, insira o valor do aporte para esta oportunidade.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4">
+            <Input
+              type="number"
+              placeholder="Ex: 5000"
+              value={aporteValue || ''}
+              onChange={(e) => setAporteValue(parseFloat(e.target.value))}
+              className="w-full"
+            />
+          </div>
+          <Button onClick={handleSaveAporte}>Salvar</Button>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 };
 
 type KanbanBoardProps = {
     leads: Lead[];
-    onDrop: (newStatus: Lead['status'], leadId: string) => void;
+    onDrop: (newStatus: Lead['status'], leadId: string, value?: number) => void;
     onUpdateLead: (leadId: string, updatedLead: Partial<Lead>) => void;
-    onAddLead: (leadData: Omit<Lead, 'id' | 'openingDate' | 'comments' | 'avatar' | 'value'>) => void;
+    onAddLead: (leadData: Omit<Lead, 'id' | 'openingDate' | 'comments' | 'avatar'>) => void;
 }
 
 export default function KanbanBoard({ leads, onDrop, onUpdateLead, onAddLead }: KanbanBoardProps) {

@@ -6,38 +6,77 @@ import KanbanBoard from '@/components/dashboard/kanban-board';
 import AddLeadDialog from '@/components/dashboard/add-lead-dialog';
 import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
-import { leads as initialLeads } from '@/lib/data';
 import { Lead } from '@/lib/types';
-import React from 'react';
+import React, { useEffect } from 'react';
+import { addLead, getLeads, updateLead } from '@/services/leadService';
+import { Toaster } from '@/components/ui/toaster';
+import { useToast } from '@/hooks/use-toast';
 
 export default function DashboardPage() {
-  const [leads, setLeads] = React.useState<Lead[]>(initialLeads);
+  const [leads, setLeads] = React.useState<Lead[]>([]);
+  const { toast } = useToast();
 
-  const handleAddLead = (leadData: Omit<Lead, 'id' | 'openingDate' | 'comments' | 'avatar' | 'value'>) => {
-    const newLead: Lead = {
+  useEffect(() => {
+    const fetchLeads = async () => {
+      try {
+        const leadsFromDb = await getLeads();
+        setLeads(leadsFromDb);
+      } catch (error) {
+        console.error("Error fetching leads: ", error);
+        toast({
+          title: "Erro ao carregar oportunidades",
+          description: "Não foi possível buscar os dados do banco de dados.",
+          variant: "destructive"
+        })
+      }
+    };
+    fetchLeads();
+  }, [toast]);
+
+  const handleAddLead = async (leadData: Omit<Lead, 'id' | 'openingDate' | 'comments' | 'avatar'>) => {
+    const newLead: Omit<Lead, 'id'> = {
       ...leadData,
-      id: `lead-${new Date().getTime()}`,
       openingDate: new Date(),
       comments: [],
       avatar: `https://placehold.co/40x40/fec524/111111.png?text=${leadData.name.charAt(0)}`
     };
-    setLeads((prevLeads) => [...prevLeads, newLead]);
+    try {
+      const addedLead = await addLead(newLead);
+      setLeads((prevLeads) => [...prevLeads, { ...addedLead, openingDate: new Date(), comments: [] }]);
+    } catch (error) {
+       console.error("Error adding lead: ", error);
+        toast({
+          title: "Erro ao adicionar oportunidade",
+          description: "Não foi possível salvar os dados no banco de dados.",
+          variant: "destructive"
+        })
+    }
   };
   
-  const handleUpdateLead = (leadId: string, updatedLead: Partial<Lead>) => {
-    setLeads(currentLeads =>
+  const handleUpdateLead = async (leadId: string, updatedLead: Partial<Lead>) => {
+    try {
+      await updateLead(leadId, updatedLead);
+       setLeads(currentLeads =>
         currentLeads.map(lead =>
             lead.id === leadId ? { ...lead, ...updatedLead } : lead
         )
-    );
+      );
+    } catch(error) {
+        console.error("Error updating lead: ", error);
+        toast({
+          title: "Erro ao atualizar oportunidade",
+          description: "Não foi possível atualizar os dados no banco de dados.",
+          variant: "destructive"
+        })
+    }
   };
 
-  const handleDrop = (newStatus: Lead['status'], leadId: string) => {
-    setLeads(currentLeads =>
-      currentLeads.map(lead =>
-        lead.id === leadId ? { ...lead, status: newStatus } : lead
-      )
-    );
+  const handleDrop = async (newStatus: Lead['status'], leadId: string, value?: number) => {
+    const updateData: Partial<Lead> = { status: newStatus };
+    if (value) {
+      updateData.value = value;
+    }
+    await handleUpdateLead(leadId, updateData);
   };
 
 
@@ -64,6 +103,7 @@ export default function DashboardPage() {
           />
         </div>
       </div>
+      <Toaster />
     </MainLayout>
   );
 }

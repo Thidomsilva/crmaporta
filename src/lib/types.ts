@@ -1,3 +1,5 @@
+import { Timestamp } from "firebase/firestore";
+
 export type User = {
   name: string;
   email: string;
@@ -14,7 +16,7 @@ export type Task = {
 
 export type Comment = {
     text: string;
-    date: Date;
+    date: Date | Timestamp;
 }
 
 export type Lead = {
@@ -24,7 +26,7 @@ export type Lead = {
   value?: number;
   avatar: string;
   status: 'Novo Lead' | 'Indicação de Cliente' | 'Reunião Agendada' | 'Conta Aberta' | 'Aporte Realizado' | 'Declinou/Contato Futuro' | 'Perdido';
-  openingDate: Date;
+  openingDate: Date | Timestamp;
   comments: Comment[];
 };
 
