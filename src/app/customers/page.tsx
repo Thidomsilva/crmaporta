@@ -105,7 +105,7 @@ export default function CustomersPage() {
                 {customers.map((customer) => (
                   <TableRow key={customer.id}>
                     <TableCell>
-                      <Link href={`/customers/${customer.id.replace('cust-','')}`} className="flex items-center gap-3 group">
+                      <Link href={`/customers/${customer.id}`} className="flex items-center gap-3 group">
                         <Avatar>
                           <AvatarImage src={`https://placehold.co/40x40/c5e624/111111.png?text=${customer.name.charAt(0)}`} alt={customer.name} />
                           <AvatarFallback>{customer.name.charAt(0)}</AvatarFallback>

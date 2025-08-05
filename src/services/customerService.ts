@@ -1,6 +1,6 @@
 import { db } from '@/lib/firebase';
-import { Customer } from '@/lib/types';
-import { collection, getDocs, addDoc, updateDoc, doc, Timestamp, query, orderBy, deleteDoc } from 'firebase/firestore';
+import { Customer, TimelineEvent } from '@/lib/types';
+import { collection, getDocs, addDoc, updateDoc, doc, Timestamp, query, orderBy, deleteDoc, getDoc } from 'firebase/firestore';
 
 const customersCollection = collection(db, 'customers');
 
@@ -15,6 +15,22 @@ export async function getCustomers(): Promise<Customer[]> {
       lastContacted: (data.lastContacted as Timestamp).toDate(),
     } as Customer;
   });
+}
+
+export async function getCustomerById(customerId: string): Promise<Customer | null> {
+    const customerDocRef = doc(db, 'customers', customerId);
+    const docSnap = await getDoc(customerDocRef);
+
+    if (docSnap.exists()) {
+        const data = docSnap.data();
+        return {
+            id: docSnap.id,
+            ...data,
+            lastContacted: (data.lastContacted as Timestamp).toDate(),
+        } as Customer
+    } else {
+        return null;
+    }
 }
 
 export async function addCustomer(customerData: Omit<Customer, 'id'>): Promise<Customer> {
@@ -43,4 +59,33 @@ export async function updateCustomer(customerId: string, updatedData: Partial<Cu
 export async function deleteCustomer(customerId: string): Promise<void> {
     const customerDoc = doc(db, 'customers', customerId);
     await deleteDoc(customerDoc);
+}
+
+
+// --- Funções de Atividade (Timeline) ---
+
+export async function getActivities(customerId: string): Promise<TimelineEvent[]> {
+    const activitiesCollection = collection(db, 'customers', customerId, 'activities');
+    const q = query(activitiesCollection, orderBy('date', 'desc'));
+    const snapshot = await getDocs(q);
+    return snapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+            id: doc.id,
+            ...data,
+            date: (data.date as Timestamp).toDate(),
+        } as TimelineEvent
+    });
+}
+
+export async function addActivity(customerId: string, activityData: Omit<TimelineEvent, 'id'>): Promise<TimelineEvent> {
+    const activitiesCollection = collection(db, 'customers', customerId, 'activities');
+    const docRef = await addDoc(activitiesCollection, {
+        ...activityData,
+        date: Timestamp.fromDate(activityData.date as Date),
+    });
+    return {
+        ...activityData,
+        id: docRef.id,
+    } as TimelineEvent;
 }

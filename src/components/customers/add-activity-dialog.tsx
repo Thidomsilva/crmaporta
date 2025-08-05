@@ -1,3 +1,4 @@
+
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -12,11 +13,33 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { TimelineEvent } from "@/lib/types";
 import { Plus } from "lucide-react";
+import { useState } from "react";
 
-export default function AddActivityDialog() {
+
+type AddActivityDialogProps = {
+    onAddActivity: (activityData: Omit<TimelineEvent, 'id' | 'date' | 'user'>) => void;
+}
+
+export default function AddActivityDialog({ onAddActivity }: AddActivityDialogProps) {
+    const [isOpen, setIsOpen] = useState(false);
+    const [type, setType] = useState<TimelineEvent['type']>('nota');
+    const [title, setTitle] = useState('');
+    const [description, setDescription] = useState('');
+
+    const handleSubmit = () => {
+        if (title && description) {
+            onAddActivity({ type, title, description });
+            setIsOpen(false);
+            setType('nota');
+            setTitle('');
+            setDescription('');
+        }
+    }
+
   return (
-    <Dialog>
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
         <Button size="sm" className="gap-1">
             <Plus className="h-4 w-4" />
@@ -35,9 +58,9 @@ export default function AddActivityDialog() {
                 <Label htmlFor="type" className="text-right">
                 Tipo
                 </Label>
-                <Select>
+                <Select value={type} onValueChange={(value: TimelineEvent['type']) => setType(value)}>
                     <SelectTrigger className="col-span-3">
-                        <SelectValue placeholder="Selecione um tipo" />
+                        <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                         <SelectItem value="chamada">Chamada</SelectItem>
@@ -51,17 +74,17 @@ export default function AddActivityDialog() {
             <Label htmlFor="title" className="text-right">
               Título
             </Label>
-            <Input id="title" placeholder="Ex: Chamada de acompanhamento" className="col-span-3" />
+            <Input id="title" placeholder="Ex: Chamada de acompanhamento" className="col-span-3" value={title} onChange={(e) => setTitle(e.target.value)} />
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="description" className="text-right">
               Descrição
             </Label>
-            <Textarea id="description" placeholder="Descreva a atividade..." className="col-span-3" />
+            <Textarea id="description" placeholder="Descreva a atividade..." className="col-span-3" value={description} onChange={(e) => setDescription(e.target.value)} />
           </div>
         </div>
         <DialogFooter>
-          <Button type="submit">Salvar Atividade</Button>
+          <Button type="submit" onClick={handleSubmit}>Salvar Atividade</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

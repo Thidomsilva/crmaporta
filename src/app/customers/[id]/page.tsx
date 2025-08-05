@@ -2,7 +2,6 @@
 'use client';
 
 import MainLayout from '@/components/main-layout';
-import { timelineEvents } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -12,10 +11,11 @@ import { Phone, Mail, MessageSquare, Users } from 'lucide-react';
 import { format } from 'date-fns';
 import AddActivityDialog from '@/components/customers/add-activity-dialog';
 import { useEffect, useState } from 'react';
-import { getCustomers } from '@/services/customerService';
-import { Customer } from '@/lib/types';
+import { getCustomerById, addActivity, getActivities } from '@/services/customerService';
+import { Customer, TimelineEvent } from '@/lib/types';
 import { Timestamp } from 'firebase/firestore';
 import { ptBR } from 'date-fns/locale';
+import { useToast } from '@/hooks/use-toast';
 
 const eventIcons = {
   chamada: <Phone className="h-4 w-4" />,
@@ -30,17 +30,52 @@ const toDate = (date: Date | Timestamp): Date => {
 
 export default function CustomerProfilePage({ params }: { params: { id: string } }) {
   const [customer, setCustomer] = useState<Customer | undefined | null>(undefined);
+  const [activities, setActivities] = useState<TimelineEvent[]>([]);
+  const { toast } = useToast();
 
   useEffect(() => {
-    const fetchCustomer = async () => {
-      // In a real app, you would fetch a single customer by ID.
-      // For this example, we fetch all and find the one.
-      const allCustomers = await getCustomers();
-      const foundCustomer = allCustomers.find((c) => c.id === params.id);
-      setCustomer(foundCustomer);
+    const fetchCustomerAndActivities = async () => {
+      try {
+        const foundCustomer = await getCustomerById(params.id);
+        setCustomer(foundCustomer);
+        if (foundCustomer) {
+            const customerActivities = await getActivities(params.id);
+            setActivities(customerActivities);
+        }
+      } catch (error) {
+        console.error("Error fetching customer data:", error);
+        setCustomer(null);
+        toast({
+            title: "Erro ao carregar cliente",
+            description: "Não foi possível buscar os dados do cliente.",
+            variant: "destructive",
+        });
+      }
     }
-    fetchCustomer();
-  }, [params.id]);
+    fetchCustomerAndActivities();
+  }, [params.id, toast]);
+  
+  const handleAddActivity = async (activityData: Omit<TimelineEvent, 'id' | 'user' | 'date'>) => {
+    try {
+        const newActivity = await addActivity(params.id, {
+            ...activityData,
+            user: "Usuário Atual", // Em um app real, isso viria do estado de autenticação
+            date: new Date(),
+        });
+        setActivities(prev => [newActivity, ...prev]);
+        toast({
+            title: "Atividade adicionada",
+            description: "A nova atividade foi registrada com sucesso.",
+        });
+    } catch(error) {
+        console.error("Error adding activity:", error);
+        toast({
+            title: "Erro ao adicionar atividade",
+            description: "Não foi possível salvar a nova atividade.",
+            variant: "destructive",
+        });
+    }
+  }
 
 
   if (customer === undefined) {
@@ -48,7 +83,7 @@ export default function CustomerProfilePage({ params }: { params: { id: string }
     return <MainLayout><div>Carregando...</div></MainLayout>
   }
 
-  if (!customer) {
+  if (customer === null) {
     notFound();
   }
 
@@ -105,12 +140,12 @@ export default function CustomerProfilePage({ params }: { params: { id: string }
             <Card>
               <CardHeader className="flex flex-row items-center justify-between">
                 <CardTitle>Linha do Tempo de Atividades</CardTitle>
-                <AddActivityDialog />
+                <AddActivityDialog onAddActivity={handleAddActivity} />
               </CardHeader>
               <CardContent>
                 <div className="relative pl-6">
                   <div className="absolute left-[35px] top-0 h-full w-0.5 bg-border -translate-x-1/2"></div>
-                  {timelineEvents.map((event, index) => (
+                  {activities.map((event) => (
                     <div key={event.id} className="mb-8 flex items-start">
                        <div className="absolute left-[35px] z-10 flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground -translate-x-1/2">
                           {eventIcons[event.type]}
@@ -120,12 +155,12 @@ export default function CustomerProfilePage({ params }: { params: { id: string }
                           <p className="text-sm text-muted-foreground">{event.description}</p>
                           <div className="text-xs text-muted-foreground mt-1 flex justify-between">
                             <span>por {event.user}</span>
-                            <span>{format(event.date, 'PPp', { locale: ptBR })}</span>
+                            <span>{format(toDate(event.date), 'PPp', { locale: ptBR })}</span>
                           </div>
                       </div>
                     </div>
                   ))}
-                   {timelineEvents.length === 0 && (
+                   {activities.length === 0 && (
                         <div className="text-center text-muted-foreground py-8">
                             <p>Nenhuma atividade registrada ainda.</p>
                         </div>
