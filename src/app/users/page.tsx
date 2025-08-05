@@ -44,17 +44,13 @@ export default function UsersPage() {
     fetchUsers();
   }, [toast]);
   
-  const handleAddUser = async (userData: Omit<User, 'id' | 'avatar'>) => {
+  const handleAddUser = async (userData: Omit<User, 'id' | 'avatar' | 'authId'>) => {
     try {
-      const newUserData: Omit<User, 'id'> = {
-        ...userData,
-        avatar: `https://placehold.co/40x40/c5e624/111111.png?text=${userData.name.charAt(0)}`
-      }
-      const addedUser = await addUser(newUserData);
+      const addedUser = await addUser(userData);
       setUsers((prevUsers) => [addedUser, ...prevUsers]);
        toast({
         title: "Usuário adicionado",
-        description: "O novo usuário foi adicionado com sucesso.",
+        description: "O novo usuário foi convidado e pode se cadastrar.",
       });
       setIsDialogOpen(false);
     } catch (error) {
@@ -67,7 +63,7 @@ export default function UsersPage() {
     }
   };
 
-  const handleUpdateUser = async (userId: string, userData: Omit<User, 'id' | 'avatar'>) => {
+  const handleUpdateUser = async (userId: string, userData: Omit<User, 'id' | 'avatar' | 'authId'>) => {
     try {
         await updateUser(userId, userData);
         setUsers(users.map(u => u.id === userId ? {...u, ...userData} : u));
@@ -143,6 +139,7 @@ export default function UsersPage() {
                 <TableRow>
                   <TableHead>Usuário</TableHead>
                   <TableHead>Função</TableHead>
+                  <TableHead>Status</TableHead>
                   <TableHead className='text-right'>Ações</TableHead>
                 </TableRow>
               </TableHeader>
@@ -164,6 +161,11 @@ export default function UsersPage() {
                     <TableCell>
                       <Badge variant="outline" className={roleColors[user.role]}>
                         {user.role}
+                      </Badge>
+                    </TableCell>
+                     <TableCell>
+                      <Badge variant="outline" className={user.authId ? 'text-green-500 border-green-500/30' : 'text-yellow-500 border-yellow-500/30'}>
+                        {user.authId ? 'Ativo' : 'Pendente'}
                       </Badge>
                     </TableCell>
                     <TableCell className='text-right'>
@@ -191,7 +193,7 @@ export default function UsersPage() {
                                 <AlertDialogHeader>
                                     <AlertDialogTitle>Você tem certeza?</AlertDialogTitle>
                                     <AlertDialogDescription>
-                                        Esta ação não pode ser desfeita. Isso excluirá permanentemente o usuário.
+                                        Esta ação não pode ser desfeita. Isso excluirá permanentemente o registro do usuário.
                                     </AlertDialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>

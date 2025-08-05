@@ -2,6 +2,7 @@ import { Timestamp } from "firebase/firestore";
 
 export type User = {
   id: string;
+  authId?: string; // Firebase Auth UID
   name: string;
   email: string;
   avatar: string;

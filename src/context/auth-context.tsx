@@ -2,10 +2,10 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import { User as FirebaseUser, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { User as FirebaseUser, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, updateProfile } from 'firebase/auth';
 import { User } from '@/lib/types';
 import { auth, db } from '@/lib/firebase';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, collection, query, where, getDocs, updateDoc } from 'firebase/firestore';
 
 interface AuthContextType {
   user: User | null;
@@ -54,25 +54,39 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }
 
   const signup = async (email: string, pass: string, name: string) => {
-    const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
-    
-    // Create user profile in firestore
-    const userDocRef = doc(db, 'users', userCredential.user.uid);
-    const userDoc = await getDoc(userDocRef);
+    // 1. Check if user with this email is pre-registered in the 'users' collection
+    const usersRef = collection(db, 'users');
+    const q = query(usersRef, where("email", "==", email));
+    const querySnapshot = await getDocs(q);
 
-    // Only create profile if it doesn't exist (e.g. from seed)
-    if (!userDoc.exists()) {
-       const newUser: Omit<User, 'id'> = {
-          name,
-          email,
-          role: 'Member', // Default role for self-signup
-          avatar: `https://placehold.co/40x40/c5e624/111111.png?text=${name.charAt(0)}`
-      };
-      await setDoc(userDocRef, newUser);
-      setUser({ id: userCredential.user.uid, ...newUser } as User);
-    } else {
-       setUser({ id: userDoc.id, ...userDoc.data() } as User);
+    if (querySnapshot.empty) {
+        throw new Error("Este e-mail não foi convidado. Fale com seu gestor.");
     }
+    
+    const userDoc = querySnapshot.docs[0];
+    const userData = userDoc.data() as User;
+    
+    // Check if the authId field already exists, which means the user has already signed up
+    if (userData.authId) {
+        throw new Error("Um usuário com este e-mail já se cadastrou.");
+    }
+
+    // 2. If pre-registered, create the user in Firebase Auth
+    const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
+    const firebaseUser = userCredential.user;
+    
+    await updateProfile(firebaseUser, { displayName: name });
+
+
+    // 3. Update the existing user document in Firestore with the new Firebase Auth UID
+    const userDocRef = doc(db, 'users', userDoc.id);
+    await updateDoc(userDocRef, {
+        authId: firebaseUser.uid,
+        name: name, // Allow user to set their first/last name on signup
+        avatar: `https://placehold.co/40x40/c5e624/111111.png?text=${name.charAt(0)}`
+    });
+
+    setUser({ ...userData, id: userDoc.id, authId: firebaseUser.uid, name: name } as User);
   }
 
   const logout = () => {

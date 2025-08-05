@@ -27,11 +27,11 @@ export default function SignupPage() {
         try {
             await signup(email, password, `${firstName} ${lastName}`);
             router.push('/');
-        } catch (error) {
+        } catch (error: any) {
             console.error("Failed to sign up", error);
             toast({
                 title: 'Falha no cadastro',
-                description: 'Não foi possível criar a conta. Verifique os dados ou tente novamente.',
+                description: error.message || 'Não foi possível criar a conta. Verifique os dados ou tente novamente.',
                 variant: 'destructive'
             })
         }

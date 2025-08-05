@@ -19,8 +19,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 type AddUserDialogProps = {
     isOpen: boolean;
     onOpenChange: (isOpen: boolean) => void;
-    onAddUser: (userData: Omit<User, 'id' | 'avatar'>) => void;
-    onUpdateUser: (userId: string, userData: Omit<User, 'id' | 'avatar'>) => void;
+    onAddUser: (userData: Omit<User, 'id' | 'avatar' | 'authId'>) => void;
+    onUpdateUser: (userId: string, userData: Omit<User, 'id' | 'avatar' | 'authId'>) => void;
     editingUser?: User;
 }
 
@@ -72,7 +72,7 @@ export default function AddUserDialog({ isOpen, onOpenChange, onAddUser, onUpdat
             <Label htmlFor="email" className="text-right">
               E-mail
             </Label>
-            <Input id="email" type="email" placeholder="email@exemplo.com" className="col-span-3" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <Input id="email" type="email" placeholder="email@exemplo.com" className="col-span-3" value={email} onChange={(e) => setEmail(e.target.value)} disabled={!!editingUser} />
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="role" className="text-right">
