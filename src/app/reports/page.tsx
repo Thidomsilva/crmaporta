@@ -50,30 +50,10 @@ export default function ReportsPage() {
       try {
         const leads = await getLeads();
         const stageCounts = leads.reduce((acc, lead) => {
-          if (funnelStages.includes(lead.status)) {
-            acc[lead.status] = (acc[lead.status] || 0) + 1;
-          }
+          acc[lead.status] = (acc[lead.status] || 0) + 1;
           return acc;
         }, {} as Record<Lead['status'], number>);
         
-        const cumulativeCounts: FunnelDataPoint[] = [];
-        let runningTotal = leads.length - (stageCounts['Declinou/Contato Futuro'] || 0) - (stageCounts['Perdido'] || 0);
-
-        funnelStages.forEach((stage, index) => {
-          const count = stageCounts[stage] || 0;
-          if (index > 0) {
-            const prevStage = funnelStages[index - 1];
-            runningTotal -= (stageCounts[prevStage] || 0);
-          }
-
-          cumulativeCounts.push({
-            name: stage,
-            value: runningTotal,
-            fill: funnelColors[index % funnelColors.length],
-          });
-        });
-
-        // O funil da recharts funciona melhor se os dados estiverem em ordem decrescente
         const finalFunnelData = funnelStages.map((stage, index) => ({
             name: stage,
             value: stageCounts[stage] || 0,
