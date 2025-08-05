@@ -1,13 +1,20 @@
+
 'use client';
 
 import { Funnel, FunnelChart, LabelList, ResponsiveContainer, Tooltip } from 'recharts';
-import { funnelData } from '@/lib/data';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
-import { Lead } from '@/lib/types';
+import type { FunnelDataPoint } from '@/app/reports/page';
 
-const funnelChartData = funnelData.filter(d => d.name !== 'Perdido');
 
-export default function ConversionFunnel() {
+export default function ConversionFunnel({ data }: { data: FunnelDataPoint[] }) {
+  if (data.length === 0) {
+    return (
+      <div className="h-[350px] w-full flex items-center justify-center bg-muted/50 rounded-lg">
+        <p className="text-muted-foreground">Não há dados para exibir no funil.</p>
+      </div>
+    );
+  }
+  
   return (
     <div className="h-[350px] w-full">
         <ChartContainer config={{}} className="min-h-[200px] w-full">
@@ -17,7 +24,7 @@ export default function ConversionFunnel() {
                         cursor={{ fill: 'hsl(var(--muted))' }}
                         content={<ChartTooltipContent />}
                     />
-                    <Funnel dataKey="value" data={funnelChartData} isAnimationActive>
+                    <Funnel dataKey="value" data={data} isAnimationActive>
                     <LabelList
                         position="right"
                         dataKey="name"
