@@ -11,6 +11,7 @@ import {
   Search,
   Users,
   Menu,
+  UserCog,
 } from 'lucide-react';
 
 import { Button } from './ui/button';
@@ -38,6 +39,7 @@ const navItems = [
   { href: '/tasks', icon: ListTodo, label: 'Tarefas' },
   { href: '/customers', icon: Users, label: 'Clientes' },
   { href: '/reports', icon: BarChart2, label: 'Relatórios' },
+  { href: '/users', icon: UserCog, label: 'Usuários' },
 ];
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
