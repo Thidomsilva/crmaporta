@@ -6,6 +6,7 @@ import { User as FirebaseUser, onAuthStateChanged, createUserWithEmailAndPasswor
 import { User } from '@/lib/types';
 import { auth, db } from '@/lib/firebase';
 import { doc, getDoc, setDoc, collection, query, where, getDocs, updateDoc } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
 
 interface AuthContextType {
   user: User | null;
@@ -29,17 +30,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
   const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       setFirebaseUser(user);
       if (user) {
         // Get user profile from Firestore
-        const userDocRef = doc(db, 'users', user.uid);
-        const userDoc = await getDoc(userDocRef);
-        if (userDoc.exists()) {
-          setUser({ id: userDoc.id, ...userDoc.data() } as User);
+        const userQuery = query(collection(db, 'users'), where("authId", "==", user.uid));
+        const userQuerySnapshot = await getDocs(userQuery);
+        
+        if (!userQuerySnapshot.empty) {
+            const userDoc = userQuerySnapshot.docs[0];
+            setUser({ id: userDoc.id, ...userDoc.data() } as User);
         }
+
       } else {
         setUser(null);
       }
@@ -49,8 +54,37 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return () => unsubscribe();
   }, []);
   
-  const login = (email: string, pass: string) => {
-    return signInWithEmailAndPassword(auth, email, pass);
+  const login = async (email: string, pass: string) => {
+    try {
+        return await signInWithEmailAndPassword(auth, email, pass);
+    } catch(error: any) {
+        if(error.code === 'auth/user-not-found') {
+            const usersRef = collection(db, 'users');
+            const q = query(usersRef, where("email", "==", email));
+            const querySnapshot = await getDocs(q);
+            if (!querySnapshot.empty) {
+                 toast({
+                    title: 'Conta não ativada',
+                    description: 'Seu e-mail foi convidado. Por favor, vá para a página de "Cadastre-se" para criar sua senha e ativar sua conta.',
+                    variant: 'destructive',
+                    duration: 7000,
+                })
+            } else {
+                 toast({
+                    title: 'Falha no login',
+                    description: 'E-mail ou senha inválidos.',
+                    variant: 'destructive'
+                })
+            }
+        } else {
+             toast({
+                title: 'Falha no login',
+                description: 'Verifique seu e-mail e senha.',
+                variant: 'destructive'
+            })
+        }
+        throw error;
+    }
   }
 
   const signup = async (email: string, pass: string, name: string) => {
@@ -86,7 +120,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         avatar: `https://placehold.co/40x40/c5e624/111111.png?text=${name.charAt(0)}`
     });
 
-    setUser({ ...userData, id: userDoc.id, authId: firebaseUser.uid, name: name } as User);
+    const updatedUser = { ...userData, id: userDoc.id, authId: firebaseUser.uid, name: name } as User
+    setUser(updatedUser);
+    return updatedUser;
   }
 
   const logout = () => {
@@ -95,7 +131,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   return (
     <AuthContext.Provider value={{ user, firebaseUser, loading, login, signup, logout }}>
-      {!loading && children}
+      {children}
     </AuthContext.Provider>
   );
 };

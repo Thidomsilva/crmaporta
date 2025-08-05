@@ -10,14 +10,12 @@ import { Logo } from '@/components/logo';
 import { useState } from 'react';
 import { useAuth } from '@/context/auth-context';
 import { useRouter } from 'next/navigation';
-import { useToast } from '@/hooks/use-toast';
 
 export default function LoginPage() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const { login } = useAuth();
     const router = useRouter();
-    const { toast } = useToast();
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -26,11 +24,7 @@ export default function LoginPage() {
             router.push('/');
         } catch (error) {
             console.error("Failed to login", error);
-            toast({
-                title: 'Falha no login',
-                description: 'Verifique seu e-mail e senha.',
-                variant: 'destructive'
-            })
+            // Toast will be shown from the auth context
         }
     };
     
