@@ -12,6 +12,7 @@ import { getLeads } from '@/services/leadService';
 import { Lead } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useAuth } from '@/context/auth-context';
 
 export type FunnelDataPoint = {
   name: string;
@@ -34,6 +35,7 @@ export default function ReportsPage() {
   const [funnelData, setFunnelData] = useState<FunnelDataPoint[]>([]);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
+  const { user } = useAuth();
 
   // Esta função de adicionar lead não é usada aqui, mas o diálogo precisa dela.
   // Em um app real, você poderia conectar a um estado global ou revalidar os dados.
@@ -45,10 +47,12 @@ export default function ReportsPage() {
   };
 
   useEffect(() => {
+    if (!user) return;
+    
     const fetchLeadData = async () => {
       setLoading(true);
       try {
-        const leads = await getLeads();
+        const leads = await getLeads(user);
         const stageCounts = leads.reduce((acc, lead) => {
           acc[lead.status] = (acc[lead.status] || 0) + 1;
           return acc;
@@ -76,7 +80,7 @@ export default function ReportsPage() {
     };
 
     fetchLeadData();
-  }, [toast]);
+  }, [toast, user]);
 
 
   return (
