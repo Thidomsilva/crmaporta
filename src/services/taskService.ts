@@ -1,11 +1,18 @@
+
 import { db } from '@/lib/firebase';
-import { Task } from '@/lib/types';
-import { collection, getDocs, addDoc, updateDoc, doc, Timestamp, query, orderBy, deleteDoc } from 'firebase/firestore';
+import { Task, User } from '@/lib/types';
+import { collection, getDocs, addDoc, updateDoc, doc, Timestamp, query, orderBy, deleteDoc, where } from 'firebase/firestore';
 
 const tasksCollection = collection(db, 'tasks');
 
-export async function getTasks(): Promise<Task[]> {
-  const q = query(tasksCollection, orderBy('dueDate', 'asc'));
+export async function getTasks(user: User): Promise<Task[]> {
+  let q;
+  if (user.role === 'Admin') {
+    q = query(tasksCollection, orderBy('dueDate', 'asc'));
+  } else {
+    q = query(tasksCollection, where('ownerId', '==', user.id), orderBy('dueDate', 'asc'));
+  }
+  
   const snapshot = await getDocs(q);
   return snapshot.docs.map(doc => {
     const data = doc.data();

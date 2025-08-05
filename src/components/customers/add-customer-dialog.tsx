@@ -18,8 +18,8 @@ import { useEffect, useState } from "react";
 type AddCustomerDialogProps = {
     isOpen: boolean;
     onOpenChange: (isOpen: boolean) => void;
-    onAddCustomer: (customerData: Omit<Customer, 'id' | 'lastContacted' | 'status' | 'avatar'>) => void;
-    onUpdateCustomer: (customerId: string, customerData: Omit<Customer, 'id' | 'lastContacted' | 'status' | 'avatar'>) => void;
+    onAddCustomer: (customerData: Omit<Customer, 'id' | 'lastContacted' | 'status' | 'avatar' | 'ownerId'>) => void;
+    onUpdateCustomer: (customerId: string, customerData: Omit<Customer, 'id' | 'lastContacted' | 'status' | 'avatar' | 'ownerId'>) => void;
     editingCustomer?: Customer;
 }
 

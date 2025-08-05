@@ -1,11 +1,18 @@
+
 import { db } from '@/lib/firebase';
-import { Lead } from '@/lib/types';
-import { collection, getDocs, addDoc, updateDoc, doc, Timestamp, query, orderBy, deleteDoc } from 'firebase/firestore';
+import { Lead, User } from '@/lib/types';
+import { collection, getDocs, addDoc, updateDoc, doc, Timestamp, query, orderBy, deleteDoc, where } from 'firebase/firestore';
 
 const leadsCollection = collection(db, 'leads');
 
-export async function getLeads(): Promise<Lead[]> {
-  const q = query(leadsCollection, orderBy('openingDate', 'desc'));
+export async function getLeads(user: User): Promise<Lead[]> {
+  let q;
+  if (user.role === 'Admin') {
+    q = query(leadsCollection, orderBy('openingDate', 'desc'));
+  } else {
+    q = query(leadsCollection, where('ownerId', '==', user.id), orderBy('openingDate', 'desc'));
+  }
+  
   const snapshot = await getDocs(q);
   return snapshot.docs.map(doc => {
     const data = doc.data();

@@ -1,3 +1,4 @@
+
 import { Timestamp } from "firebase/firestore";
 
 export type User = {
@@ -15,6 +16,7 @@ export type Task = {
   status: 'A Fazer' | 'Em Progresso' | 'Concluído';
   priority: 'Baixa' | 'Média' | 'Alta';
   dueDate: Date | Timestamp;
+  ownerId: string;
 };
 
 export type Comment = {
@@ -31,6 +33,7 @@ export type Lead = {
   status: 'Novo Lead' | 'Indicação de Cliente' | 'Reunião Agendada' | 'Conta Aberta' | 'Aporte Realizado' | 'Declinou/Contato Futuro' | 'Perdido';
   openingDate: Date | Timestamp;
   comments: Comment[];
+  ownerId: string;
 };
 
 export type Customer = {
@@ -42,6 +45,7 @@ export type Customer = {
   status: 'Ativo' | 'Cancelado' | 'Inativo';
   avatar: string;
   phone: string;
+  ownerId: string;
 };
 
 export type TimelineEvent = {

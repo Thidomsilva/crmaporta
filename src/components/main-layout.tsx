@@ -42,7 +42,7 @@ const navItems = [
   { href: '/tasks', icon: ListTodo, label: 'Tarefas' },
   { href: '/customers', icon: Users, label: 'Clientes' },
   { href: '/reports', icon: BarChart2, label: 'Relatórios' },
-  { href: '/users', icon: UserCog, label: 'Usuários' },
+  { href: '/users', icon: UserCog, label: 'Usuários', adminOnly: true },
 ];
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
@@ -69,6 +69,8 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
     );
   }
 
+  const filteredNavItems = navItems.filter(item => !item.adminOnly || (item.adminOnly && user.role === 'Admin'));
+
   return (
     <div className="flex min-h-screen w-full flex-col">
       <header className="sticky top-0 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6 z-50">
@@ -80,7 +82,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
             <Logo />
             <span className="sr-only">AportaCRM</span>
           </Link>
-          {navItems.map((item) => (
+          {filteredNavItems.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -113,7 +115,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
                 <Logo />
                 <span className="sr-only">AportaCRM</span>
               </Link>
-              {navItems.map((item) => (
+              {filteredNavItems.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
@@ -171,4 +173,3 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
     </div>
   );
 }
-

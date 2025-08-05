@@ -1,11 +1,18 @@
+
 import { db } from '@/lib/firebase';
-import { Customer, TimelineEvent } from '@/lib/types';
-import { collection, getDocs, addDoc, updateDoc, doc, Timestamp, query, orderBy, deleteDoc, getDoc } from 'firebase/firestore';
+import { Customer, TimelineEvent, User } from '@/lib/types';
+import { collection, getDocs, addDoc, updateDoc, doc, Timestamp, query, orderBy, deleteDoc, getDoc, where } from 'firebase/firestore';
 
 const customersCollection = collection(db, 'customers');
 
-export async function getCustomers(): Promise<Customer[]> {
-  const q = query(customersCollection, orderBy('lastContacted', 'desc'));
+export async function getCustomers(user: User): Promise<Customer[]> {
+  let q;
+  if (user.role === 'Admin') {
+    q = query(customersCollection, orderBy('lastContacted', 'desc'));
+  } else {
+    q = query(customersCollection, where('ownerId', '==', user.id), orderBy('lastContacted', 'desc'));
+  }
+  
   const snapshot = await getDocs(q);
   return snapshot.docs.map(doc => {
     const data = doc.data();

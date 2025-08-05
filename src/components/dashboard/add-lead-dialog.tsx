@@ -19,9 +19,9 @@ import { PlusCircle } from "lucide-react";
 import React, { useState } from "react";
 
 type AddLeadDialogProps = {
-    status: Lead['status'];
+    status?: Lead['status'];
     children?: React.ReactNode;
-    onAddLead: (leadData: Omit<Lead, 'id' | 'openingDate' | 'comments' | 'avatar'>) => void;
+    onAddLead: (leadData: Omit<Lead, 'id' | 'openingDate' | 'comments' | 'avatar' | 'ownerId'>) => void;
 }
 
 const columns: Lead['status'][] = ['Novo Lead', 'Indicação de Cliente', 'Reunião Agendada', 'Conta Aberta', 'Aporte Realizado', 'Declinou/Contato Futuro', 'Perdido'];
@@ -31,7 +31,7 @@ export default function AddLeadDialog({ status, children, onAddLead }: AddLeadDi
     const [name, setName] = useState('');
     const [company, setCompany] = useState('');
     const [value, setValue] = useState<number | undefined>(undefined)
-    const [currentStatus, setCurrentStatus] = useState(status);
+    const [currentStatus, setCurrentStatus] = useState(status || 'Novo Lead');
 
   const trigger = children ? children : (
     <DialogTrigger asChild>
@@ -43,7 +43,7 @@ export default function AddLeadDialog({ status, children, onAddLead }: AddLeadDi
 
   const handleSubmit = () => {
     if (name && company) {
-        const leadData: Omit<Lead, 'id' | 'openingDate' | 'comments' | 'avatar'> = {
+        const leadData: Omit<Lead, 'id' | 'openingDate' | 'comments' | 'avatar' | 'ownerId'> = {
             name,
             company,
             status: currentStatus,
@@ -56,7 +56,7 @@ export default function AddLeadDialog({ status, children, onAddLead }: AddLeadDi
         setName('');
         setCompany('');
         setValue(undefined);
-        setCurrentStatus(status);
+        setCurrentStatus(status || 'Novo Lead');
     }
   }
 

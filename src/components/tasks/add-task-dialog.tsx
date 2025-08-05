@@ -26,8 +26,8 @@ import { Timestamp } from "firebase/firestore";
 type AddTaskDialogProps = {
     isOpen: boolean;
     onOpenChange: (isOpen: boolean) => void;
-    onAddTask: (taskData: Omit<Task, 'id'>) => void;
-    onUpdateTask: (taskId: string, taskData: Omit<Task, 'id'>) => void;
+    onAddTask: (taskData: Omit<Task, 'id' | 'ownerId'>) => void;
+    onUpdateTask: (taskId: string, taskData: Omit<Task, 'id' | 'ownerId'>) => void;
     editingTask?: Task;
 }
 

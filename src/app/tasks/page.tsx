@@ -18,6 +18,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Timestamp } from 'firebase/firestore';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger, AlertDialogFooter } from '@/components/ui/alert-dialog';
+import { useAuth } from '@/context/auth-context';
 
 
 const priorityColors = {
@@ -107,11 +108,13 @@ export default function TasksPage() {
   const { toast } = useToast();
   const [editingTask, setEditingTask] = useState<Task | undefined>(undefined);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const { user } = useAuth();
 
   useEffect(() => {
+    if (!user) return;
     const fetchTasks = async () => {
       try {
-        const tasksFromDb = await getTasks();
+        const tasksFromDb = await getTasks(user);
         setTasks(tasksFromDb);
       } catch (error) {
         console.error("Error fetching tasks: ", error);
@@ -123,11 +126,13 @@ export default function TasksPage() {
       }
     };
     fetchTasks();
-  }, [toast]);
+  }, [toast, user]);
   
-  const handleAddTask = async (taskData: Omit<Task, 'id'>) => {
+  const handleAddTask = async (taskData: Omit<Task, 'id' | 'ownerId'>) => {
+    if (!user) return;
     try {
-      const addedTask = await addTask(taskData);
+      const taskWithOwner = { ...taskData, ownerId: user.id };
+      const addedTask = await addTask(taskWithOwner);
       setTasks((prevTasks) => [...prevTasks, addedTask]);
        toast({
         title: "Tarefa adicionada",
@@ -144,10 +149,12 @@ export default function TasksPage() {
     }
   };
   
-  const handleUpdateTask = async (taskId: string, taskData: Omit<Task, 'id'>) => {
+  const handleUpdateTask = async (taskId: string, taskData: Omit<Task, 'id' | 'ownerId'>) => {
+    if (!user) return;
     try {
-        await updateTask(taskId, taskData);
-        setTasks(tasks.map(t => t.id === taskId ? { id: taskId, ...taskData } : t));
+        const taskWithOwner = { ...taskData, ownerId: user.id };
+        await updateTask(taskId, taskWithOwner);
+        setTasks(tasks.map(t => t.id === taskId ? { id: taskId, ...taskWithOwner } : t));
         toast({
             title: "Tarefa atualizada",
             description: "A tarefa foi atualizada com sucesso.",

@@ -19,6 +19,7 @@ import { Timestamp } from 'firebase/firestore';
 import { ptBR } from 'date-fns/locale';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger, AlertDialogFooter } from '@/components/ui/alert-dialog';
+import { useAuth } from '@/context/auth-context';
 
 
 const statusColors = {
@@ -37,11 +38,13 @@ export default function CustomersPage() {
   const { toast } = useToast();
   const [editingCustomer, setEditingCustomer] = useState<Customer | undefined>(undefined);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const { user } = useAuth();
 
   useEffect(() => {
+    if (!user) return;
     const fetchCustomers = async () => {
       try {
-        const customersFromDb = await getCustomers();
+        const customersFromDb = await getCustomers(user);
         setCustomers(customersFromDb);
       } catch (error) {
         console.error("Error fetching customers: ", error);
@@ -53,15 +56,17 @@ export default function CustomersPage() {
       }
     };
     fetchCustomers();
-  }, [toast]);
+  }, [toast, user]);
   
-  const handleAddCustomer = async (customerData: Omit<Customer, 'id' | 'lastContacted' | 'status' | 'avatar'>) => {
+  const handleAddCustomer = async (customerData: Omit<Customer, 'id' | 'lastContacted' | 'status' | 'avatar' | 'ownerId'>) => {
+    if (!user) return;
     try {
       const newCustomerData: Omit<Customer, 'id'> = {
         ...customerData,
         lastContacted: new Date(),
         status: 'Ativo',
-        avatar: `https://placehold.co/40x40/c5e624/111111.png?text=${customerData.name.charAt(0)}`
+        avatar: `https://placehold.co/40x40/c5e624/111111.png?text=${customerData.name.charAt(0)}`,
+        ownerId: user.id,
       }
       const addedCustomer = await addCustomer(newCustomerData);
       setCustomers((prevCustomers) => [addedCustomer, ...prevCustomers]);
@@ -80,10 +85,12 @@ export default function CustomersPage() {
     }
   };
 
-  const handleUpdateCustomer = async (customerId: string, customerData: Omit<Customer, 'id' | 'lastContacted' | 'status' | 'avatar'>) => {
+  const handleUpdateCustomer = async (customerId: string, customerData: Omit<Customer, 'id' | 'lastContacted' | 'status' | 'avatar' | 'ownerId'>) => {
+    if (!user) return;
     try {
-        await updateCustomer(customerId, customerData);
-        setCustomers(customers.map(c => c.id === customerId ? {...c, ...customerData} : c));
+        const customerWithOwner = { ...customerData, ownerId: user.id };
+        await updateCustomer(customerId, customerWithOwner);
+        setCustomers(customers.map(c => c.id === customerId ? {...c, ...customerWithOwner} : c));
         toast({
             title: "Cliente atualizado",
             description: "Os dados do cliente foram atualizados.",

@@ -22,7 +22,7 @@ export default function DashboardPage() {
     if (!user) return;
     const fetchLeads = async () => {
       try {
-        const leadsFromDb = await getLeads();
+        const leadsFromDb = await getLeads(user);
         setLeads(leadsFromDb);
       } catch (error) {
         console.error("Error fetching leads: ", error);
@@ -36,12 +36,15 @@ export default function DashboardPage() {
     fetchLeads();
   }, [toast, user]);
 
-  const handleAddLead = async (leadData: Omit<Lead, 'id' | 'openingDate' | 'comments' | 'avatar'>) => {
+  const handleAddLead = async (leadData: Omit<Lead, 'id' | 'openingDate' | 'comments' | 'avatar' | 'ownerId'>) => {
+    if (!user) return;
+
     const newLead: Omit<Lead, 'id'> = {
       ...leadData,
       openingDate: new Date(),
       comments: [],
-      avatar: `https://placehold.co/40x40/fec524/111111.png?text=${leadData.name.charAt(0)}`
+      avatar: `https://placehold.co/40x40/fec524/111111.png?text=${leadData.name.charAt(0)}`,
+      ownerId: user.id
     };
     try {
       const addedLead = await addLead(newLead);
@@ -129,4 +132,3 @@ export default function DashboardPage() {
     </MainLayout>
   );
 }
-
