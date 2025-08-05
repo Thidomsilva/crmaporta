@@ -1,3 +1,6 @@
+
+'use client';
+
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -14,12 +17,41 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
 import { CalendarIcon, PlusCircle } from "lucide-react";
 import { Calendar } from "../ui/calendar";
+import { useState } from "react";
+import type { Task } from "@/lib/types";
 
-export default function AddTaskDialog() {
+type AddTaskDialogProps = {
+    onAddTask: (taskData: Omit<Task, 'id'>) => void;
+}
+
+export default function AddTaskDialog({ onAddTask }: AddTaskDialogProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [title, setTitle] = useState('');
+  const [status, setStatus] = useState<Task['status']>('A Fazer');
+  const [priority, setPriority] = useState<Task['priority']>('Média');
+  const [dueDate, setDueDate] = useState<Date | undefined>();
+
+  const handleSubmit = () => {
+    if (title && dueDate) {
+      onAddTask({
+        title,
+        status,
+        priority,
+        dueDate,
+      });
+      setIsOpen(false);
+      setTitle('');
+      setStatus('A Fazer');
+      setPriority('Média');
+      setDueDate(undefined);
+    }
+  };
+
   return (
-    <Dialog>
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
         <Button size="sm" className="h-8 gap-1">
             <PlusCircle className="h-3.5 w-3.5" />
@@ -38,15 +70,15 @@ export default function AddTaskDialog() {
             <Label htmlFor="title" className="text-right">
               Título
             </Label>
-            <Input id="title" placeholder="Ex: Follow up com cliente X" className="col-span-3" />
+            <Input id="title" placeholder="Ex: Follow up com cliente X" className="col-span-3" value={title} onChange={(e) => setTitle(e.target.value)} />
           </div>
            <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="status" className="text-right">
               Status
             </Label>
-            <Select>
+            <Select value={status} onValueChange={(value: Task['status']) => setStatus(value)}>
                 <SelectTrigger className="col-span-3">
-                    <SelectValue placeholder="Selecione o status" />
+                    <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                     <SelectItem value="A Fazer">A Fazer</SelectItem>
@@ -59,9 +91,9 @@ export default function AddTaskDialog() {
             <Label htmlFor="priority" className="text-right">
               Prioridade
             </Label>
-            <Select>
+            <Select value={priority} onValueChange={(value: Task['priority']) => setPriority(value)}>
                 <SelectTrigger className="col-span-3">
-                    <SelectValue placeholder="Selecione a prioridade" />
+                    <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                     <SelectItem value="Baixa">Baixa</SelectItem>
@@ -80,16 +112,18 @@ export default function AddTaskDialog() {
                   variant={"outline"}
                   className={cn(
                     "col-span-3 justify-start text-left font-normal",
-                    !Date && "text-muted-foreground"
+                    !dueDate && "text-muted-foreground"
                   )}
                 >
                   <CalendarIcon className="mr-2 h-4 w-4" />
-                  {true ? <span>Selecione uma data</span> : <span></span>}
+                  {dueDate ? format(dueDate, 'PPP', { locale: ptBR }) : <span>Selecione uma data</span>}
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0">
                 <Calendar
                   mode="single"
+                  selected={dueDate}
+                  onSelect={setDueDate}
                   initialFocus
                 />
               </PopoverContent>
@@ -97,7 +131,7 @@ export default function AddTaskDialog() {
           </div>
         </div>
         <DialogFooter>
-          <Button type="submit">Salvar Tarefa</Button>
+          <Button type="submit" onClick={handleSubmit}>Salvar Tarefa</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

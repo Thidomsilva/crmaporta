@@ -11,7 +11,7 @@ export type Task = {
   title: string;
   status: 'A Fazer' | 'Em Progresso' | 'Concluído';
   priority: 'Baixa' | 'Média' | 'Alta';
-  dueDate: Date;
+  dueDate: Date | Timestamp;
 };
 
 export type Comment = {
