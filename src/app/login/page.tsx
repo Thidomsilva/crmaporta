@@ -15,7 +15,7 @@ import { useToast } from '@/hooks/use-toast';
 export default function LoginPage() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const { login, loginWithGoogle } = useAuth();
+    const { login } = useAuth();
     const router = useRouter();
     const { toast } = useToast();
 
@@ -34,20 +34,6 @@ export default function LoginPage() {
         }
     };
     
-    const handleGoogleLogin = async () => {
-        try {
-            await loginWithGoogle();
-            router.push('/');
-        } catch (error) {
-            console.error("Failed to login with Google", error);
-             toast({
-                title: 'Falha no login com Google',
-                description: 'Não foi possível autenticar com o Google.',
-                variant: 'destructive'
-            })
-        }
-    }
-
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <Card className="mx-auto max-w-sm w-full">
@@ -79,9 +65,6 @@ export default function LoginPage() {
               </Button>
             </div>
           </form>
-            <Button variant="outline" className="w-full mt-4" onClick={handleGoogleLogin}>
-              Entrar com Google
-            </Button>
           <div className="mt-4 text-center text-sm">
             Não tem uma conta?{' '}
             <Link href="/signup" className="underline">
