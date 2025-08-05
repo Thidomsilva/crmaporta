@@ -1,7 +1,8 @@
+
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   BarChart2,
   Bell,
@@ -12,6 +13,7 @@ import {
   Users,
   Menu,
   UserCog,
+  LogOut,
 } from 'lucide-react';
 
 import { Button } from './ui/button';
@@ -32,7 +34,8 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { Logo } from './logo';
 import { cn } from '@/lib/utils';
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useAuth } from '@/context/auth-context';
 
 const navItems = [
   { href: '/', icon: KanbanSquare, label: 'Painel' },
@@ -44,6 +47,27 @@ const navItems = [
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { user, loading, logout } = useAuth();
+  
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push('/login');
+    }
+  }, [user, loading, router]);
+  
+  const handleLogout = async () => {
+    await logout();
+    router.push('/login');
+  }
+
+  if (loading || !user) {
+    return (
+        <div className="flex h-screen items-center justify-center">
+            <div className="text-xl">Carregando...</div>
+        </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen w-full flex-col">
@@ -123,20 +147,21 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
             <DropdownMenuTrigger asChild>
               <Button variant="secondary" size="icon" className="rounded-full">
                 <Avatar className="h-8 w-8">
-                  <AvatarImage src="https://placehold.co/40x40.png" alt="User" data-ai-hint="user avatar" />
-                  <AvatarFallback>AD</AvatarFallback>
+                  <AvatarImage src={user.avatar} alt={user.name} data-ai-hint="user avatar" />
+                  <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
                 </Avatar>
                 <span className="sr-only">Toggle user menu</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel>Minha Conta</DropdownMenuLabel>
+              <DropdownMenuLabel>{user.name}</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem>Perfil</DropdownMenuItem>
               <DropdownMenuItem>Configurações</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem asChild>
-                <Link href="/login">Sair</Link>
+              <DropdownMenuItem onClick={handleLogout}>
+                <LogOut className="mr-2 h-4 w-4" />
+                <span>Sair</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -146,3 +171,4 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
     </div>
   );
 }
+

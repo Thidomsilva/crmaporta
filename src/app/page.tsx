@@ -9,14 +9,17 @@ import { PlusCircle } from 'lucide-react';
 import { Lead } from '@/lib/types';
 import React, { useEffect } from 'react';
 import { addLead, getLeads, updateLead, deleteLead } from '@/services/leadService';
-import { Toaster } from '@/components/ui/toaster';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/context/auth-context';
 
 export default function DashboardPage() {
   const [leads, setLeads] = React.useState<Lead[]>([]);
   const { toast } = useToast();
+  const { user } = useAuth();
+
 
   useEffect(() => {
+    if (!user) return;
     const fetchLeads = async () => {
       try {
         const leadsFromDb = await getLeads();
@@ -31,7 +34,7 @@ export default function DashboardPage() {
       }
     };
     fetchLeads();
-  }, [toast]);
+  }, [toast, user]);
 
   const handleAddLead = async (leadData: Omit<Lead, 'id' | 'openingDate' | 'comments' | 'avatar'>) => {
     const newLead: Omit<Lead, 'id'> = {
@@ -123,7 +126,7 @@ export default function DashboardPage() {
           />
         </div>
       </div>
-      <Toaster />
     </MainLayout>
   );
 }
+
