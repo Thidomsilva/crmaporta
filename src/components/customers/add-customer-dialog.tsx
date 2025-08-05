@@ -9,51 +9,58 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Customer } from "@/lib/types";
-import { PlusCircle } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type AddCustomerDialogProps = {
+    isOpen: boolean;
+    onOpenChange: (isOpen: boolean) => void;
     onAddCustomer: (customerData: Omit<Customer, 'id' | 'lastContacted' | 'status' | 'avatar'>) => void;
+    onUpdateCustomer: (customerId: string, customerData: Omit<Customer, 'id' | 'lastContacted' | 'status' | 'avatar'>) => void;
+    editingCustomer?: Customer;
 }
 
-export default function AddCustomerDialog({ onAddCustomer }: AddCustomerDialogProps) {
-    const [isOpen, setIsOpen] = useState(false);
+export default function AddCustomerDialog({ isOpen, onOpenChange, onAddCustomer, onUpdateCustomer, editingCustomer }: AddCustomerDialogProps) {
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [company, setCompany] = useState('');
     const [phone, setPhone] = useState('');
 
-    const handleSubmit = () => {
-        if (name && email && company && phone) {
-            onAddCustomer({ name, email, company, phone });
-            setIsOpen(false);
+    useEffect(() => {
+        if (editingCustomer) {
+            setName(editingCustomer.name);
+            setEmail(editingCustomer.email);
+            setCompany(editingCustomer.company);
+            setPhone(editingCustomer.phone);
+        } else {
             setName('');
             setEmail('');
             setCompany('');
             setPhone('');
         }
+    }, [editingCustomer, isOpen]);
+
+    const handleSubmit = () => {
+        if (name && email && company && phone) {
+            const customerData = { name, email, company, phone };
+            if (editingCustomer) {
+                onUpdateCustomer(editingCustomer.id, customerData);
+            } else {
+                onAddCustomer(customerData);
+            }
+        }
     }
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger asChild>
-        <Button size="sm" className="h-8 gap-1">
-          <PlusCircle className="h-3.5 w-3.5" />
-          <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-            Adicionar Cliente
-          </span>
-        </Button>
-      </DialogTrigger>
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Adicionar Novo Cliente</DialogTitle>
+          <DialogTitle>{editingCustomer ? 'Editar Cliente' : 'Adicionar Novo Cliente'}</DialogTitle>
           <DialogDescription>
-            Preencha os detalhes do novo cliente abaixo.
+            {editingCustomer ? 'Atualize os detalhes do cliente abaixo.' : 'Preencha os detalhes do novo cliente abaixo.'}
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
@@ -83,7 +90,7 @@ export default function AddCustomerDialog({ onAddCustomer }: AddCustomerDialogPr
           </div>
         </div>
         <DialogFooter>
-          <Button type="submit" onClick={handleSubmit}>Salvar Cliente</Button>
+          <Button type="submit" onClick={handleSubmit}>{editingCustomer ? 'Salvar Alterações' : 'Salvar Cliente'}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

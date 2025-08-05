@@ -9,7 +9,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,36 +17,58 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { CalendarIcon, PlusCircle } from "lucide-react";
+import { CalendarIcon } from "lucide-react";
 import { Calendar } from "../ui/calendar";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Task } from "@/lib/types";
+import { Timestamp } from "firebase/firestore";
 
 type AddTaskDialogProps = {
+    isOpen: boolean;
+    onOpenChange: (isOpen: boolean) => void;
     onAddTask: (taskData: Omit<Task, 'id'>) => void;
+    onUpdateTask: (taskId: string, taskData: Omit<Task, 'id'>) => void;
+    editingTask?: Task;
 }
 
-export default function AddTaskDialog({ onAddTask }: AddTaskDialogProps) {
-  const [isOpen, setIsOpen] = useState(false);
+export default function AddTaskDialog({ isOpen, onOpenChange, onAddTask, onUpdateTask, editingTask }: AddTaskDialogProps) {
   const [title, setTitle] = useState('');
   const [status, setStatus] = useState<Task['status']>('A Fazer');
   const [priority, setPriority] = useState<Task['priority']>('Média');
   const [dueDate, setDueDate] = useState<Date | undefined>();
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
 
+  useEffect(() => {
+    const toDate = (date: Date | Timestamp): Date => {
+      return date instanceof Timestamp ? date.toDate() : date;
+    }
+    
+    if (editingTask) {
+        setTitle(editingTask.title);
+        setStatus(editingTask.status);
+        setPriority(editingTask.priority);
+        setDueDate(editingTask.dueDate ? toDate(editingTask.dueDate) : undefined);
+    } else {
+        setTitle('');
+        setStatus('A Fazer');
+        setPriority('Média');
+        setDueDate(undefined);
+    }
+  }, [editingTask, isOpen])
+
   const handleSubmit = () => {
     if (title && dueDate) {
-      onAddTask({
+      const taskData = {
         title,
         status,
         priority,
         dueDate,
-      });
-      setIsOpen(false);
-      setTitle('');
-      setStatus('A Fazer');
-      setPriority('Média');
-      setDueDate(undefined);
+      };
+      if (editingTask) {
+        onUpdateTask(editingTask.id, taskData);
+      } else {
+        onAddTask(taskData);
+      }
     }
   };
 
@@ -59,18 +80,12 @@ export default function AddTaskDialog({ onAddTask }: AddTaskDialogProps) {
   const isSaveDisabled = !title || !dueDate;
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger asChild>
-        <Button size="sm" className="h-8 gap-1">
-            <PlusCircle className="h-3.5 w-3.5" />
-            <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Adicionar Tarefa</span>
-        </Button>
-      </DialogTrigger>
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Adicionar Nova Tarefa</DialogTitle>
+          <DialogTitle>{editingTask ? 'Editar Tarefa' : 'Adicionar Nova Tarefa'}</DialogTitle>
           <DialogDescription>
-            Preencha os detalhes da nova tarefa abaixo.
+             {editingTask ? 'Atualize os detalhes da tarefa abaixo.' : 'Preencha os detalhes da nova tarefa abaixo.'}
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
@@ -139,7 +154,7 @@ export default function AddTaskDialog({ onAddTask }: AddTaskDialogProps) {
           </div>
         </div>
         <DialogFooter>
-          <Button type="submit" onClick={handleSubmit} disabled={isSaveDisabled}>Salvar Tarefa</Button>
+          <Button type="submit" onClick={handleSubmit} disabled={isSaveDisabled}>{editingTask ? 'Salvar Alterações' : 'Salvar Tarefa'}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

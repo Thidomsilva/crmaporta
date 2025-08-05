@@ -1,7 +1,7 @@
 
 'use client';
 
-import { File } from 'lucide-react';
+import { File, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -13,10 +13,13 @@ import Link from 'next/link';
 import AddCustomerDialog from '@/components/customers/add-customer-dialog';
 import React, { useEffect, useState } from 'react';
 import { Customer } from '@/lib/types';
-import { addCustomer, getCustomers } from '@/services/customerService';
+import { addCustomer, getCustomers, updateCustomer, deleteCustomer } from '@/services/customerService';
 import { useToast } from '@/hooks/use-toast';
 import { Timestamp } from 'firebase/firestore';
 import { ptBR } from 'date-fns/locale';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger, AlertDialogFooter } from '@/components/ui/alert-dialog';
+
 
 const statusColors = {
   Ativo: 'bg-green-500/20 text-green-400 border-green-500/30',
@@ -32,6 +35,8 @@ const toDate = (date: Date | Timestamp): Date => {
 export default function CustomersPage() {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const { toast } = useToast();
+  const [editingCustomer, setEditingCustomer] = useState<Customer | undefined>(undefined);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   useEffect(() => {
     const fetchCustomers = async () => {
@@ -59,11 +64,12 @@ export default function CustomersPage() {
         avatar: `https://placehold.co/40x40/c5e624/111111.png?text=${customerData.name.charAt(0)}`
       }
       const addedCustomer = await addCustomer(newCustomerData);
-      setCustomers((prevCustomers) => [...prevCustomers, addedCustomer]);
+      setCustomers((prevCustomers) => [addedCustomer, ...prevCustomers]);
        toast({
         title: "Cliente adicionado",
         description: "O novo cliente foi adicionado com sucesso.",
       });
+      setIsDialogOpen(false);
     } catch (error) {
        console.error("Error adding customer: ", error);
         toast({
@@ -73,6 +79,54 @@ export default function CustomersPage() {
         })
     }
   };
+
+  const handleUpdateCustomer = async (customerId: string, customerData: Omit<Customer, 'id' | 'lastContacted' | 'status' | 'avatar'>) => {
+    try {
+        await updateCustomer(customerId, customerData);
+        setCustomers(customers.map(c => c.id === customerId ? {...c, ...customerData} : c));
+        toast({
+            title: "Cliente atualizado",
+            description: "Os dados do cliente foram atualizados.",
+        });
+        setEditingCustomer(undefined);
+        setIsDialogOpen(false);
+    } catch (error) {
+        console.error("Error updating customer:", error);
+        toast({
+            title: "Erro ao atualizar cliente",
+            description: "Não foi possível salvar as alterações.",
+            variant: "destructive",
+        });
+    }
+  }
+
+  const handleDeleteCustomer = async (customerId: string) => {
+    try {
+        await deleteCustomer(customerId);
+        setCustomers(customers.filter(c => c.id !== customerId));
+        toast({
+            title: "Cliente excluído",
+            description: "O cliente foi removido com sucesso.",
+        });
+    } catch (error) {
+        console.error("Error deleting customer:", error);
+        toast({
+            title: "Erro ao excluir cliente",
+            description: "Não foi possível remover o cliente.",
+            variant: "destructive",
+        });
+    }
+  }
+  
+  const handleOpenDialog = (customer?: Customer) => {
+    setEditingCustomer(customer);
+    setIsDialogOpen(true);
+  }
+
+  const handleCloseDialog = () => {
+    setEditingCustomer(undefined);
+    setIsDialogOpen(false);
+  }
 
   return (
     <MainLayout>
@@ -87,7 +141,12 @@ export default function CustomersPage() {
               <File className="h-3.5 w-3.5" />
               <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Exportar</span>
             </Button>
-            <AddCustomerDialog onAddCustomer={handleAddCustomer} />
+            <Button size="sm" className="h-8 gap-1" onClick={() => handleOpenDialog()}>
+              <PlusCircle className="h-3.5 w-3.5" />
+              <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                Adicionar Cliente
+              </span>
+            </Button>
           </div>
         </div>
         <Card>
@@ -99,6 +158,7 @@ export default function CustomersPage() {
                   <TableHead>Status</TableHead>
                   <TableHead>Empresa</TableHead>
                   <TableHead>Último Contato</TableHead>
+                  <TableHead className='text-right'>Ações</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -123,6 +183,43 @@ export default function CustomersPage() {
                     </TableCell>
                     <TableCell>{customer.company}</TableCell>
                     <TableCell>{format(toDate(customer.lastContacted), 'PPP', { locale: ptBR })}</TableCell>
+                    <TableCell className='text-right'>
+                        <AlertDialog>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button size="icon" variant="ghost">
+                                        <MoreHorizontal className="h-4 w-4" />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                    <DropdownMenuItem onClick={() => handleOpenDialog(customer)}>
+                                        <Pencil className="mr-2 h-4 w-4" />
+                                        Editar
+                                    </DropdownMenuItem>
+                                    <AlertDialogTrigger asChild>
+                                        <DropdownMenuItem className='text-red-500 focus:text-red-500'>
+                                            <Trash2 className="mr-2 h-4 w-4" />
+                                            Excluir
+                                        </DropdownMenuItem>
+                                    </AlertDialogTrigger>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                            <AlertDialogContent>
+                                <AlertDialogHeader>
+                                    <AlertDialogTitle>Você tem certeza?</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                        Esta ação não pode ser desfeita. Isso excluirá permanentemente o cliente e todos os seus dados.
+                                    </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                                    <AlertDialogAction onClick={() => handleDeleteCustomer(customer.id)} className='bg-destructive hover:bg-destructive/90'>
+                                        Continuar
+                                    </AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                        </AlertDialog>
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -130,6 +227,13 @@ export default function CustomersPage() {
           </CardContent>
         </Card>
       </div>
+      <AddCustomerDialog 
+        isOpen={isDialogOpen} 
+        onOpenChange={setIsDialogOpen}
+        onAddCustomer={handleAddCustomer}
+        onUpdateCustomer={handleUpdateCustomer}
+        editingCustomer={editingCustomer}
+      />
     </MainLayout>
   );
 }
