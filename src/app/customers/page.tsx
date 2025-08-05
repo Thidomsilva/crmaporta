@@ -1,7 +1,7 @@
 
 'use client';
 
-import { File, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
+import { File, MoreHorizontal, Pencil, PlusCircle, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -229,7 +229,7 @@ export default function CustomersPage() {
       </div>
       <AddCustomerDialog 
         isOpen={isDialogOpen} 
-        onOpenChange={setIsDialogOpen}
+        onOpenChange={handleCloseDialog}
         onAddCustomer={handleAddCustomer}
         onUpdateCustomer={handleUpdateCustomer}
         editingCustomer={editingCustomer}
