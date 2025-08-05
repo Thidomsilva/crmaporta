@@ -1,14 +1,21 @@
+
+'use client';
+
 import MainLayout from '@/components/main-layout';
-import { customers, timelineEvents } from '@/lib/data';
+import { timelineEvents } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Phone, Mail, MessageSquare, Plus, Users } from 'lucide-react';
+import { Phone, Mail, MessageSquare, Users } from 'lucide-react';
 import { format } from 'date-fns';
-import Link from 'next/link';
 import AddActivityDialog from '@/components/customers/add-activity-dialog';
+import { useEffect, useState } from 'react';
+import { getCustomers } from '@/services/customerService';
+import { Customer } from '@/lib/types';
+import { Timestamp } from 'firebase/firestore';
+import { ptBR } from 'date-fns/locale';
 
 const eventIcons = {
   chamada: <Phone className="h-4 w-4" />,
@@ -17,8 +24,29 @@ const eventIcons = {
   nota: <MessageSquare className="h-4 w-4" />,
 };
 
+const toDate = (date: Date | Timestamp): Date => {
+    return date instanceof Timestamp ? date.toDate() : date;
+}
+
 export default function CustomerProfilePage({ params }: { params: { id: string } }) {
-  const customer = customers.find((c) => c.id === `cust-${params.id}`);
+  const [customer, setCustomer] = useState<Customer | undefined | null>(undefined);
+
+  useEffect(() => {
+    const fetchCustomer = async () => {
+      // In a real app, you would fetch a single customer by ID.
+      // For this example, we fetch all and find the one.
+      const allCustomers = await getCustomers();
+      const foundCustomer = allCustomers.find((c) => c.id === params.id);
+      setCustomer(foundCustomer);
+    }
+    fetchCustomer();
+  }, [params.id]);
+
+
+  if (customer === undefined) {
+    // Loading state
+    return <MainLayout><div>Carregando...</div></MainLayout>
+  }
 
   if (!customer) {
     notFound();
@@ -67,7 +95,7 @@ export default function CustomerProfilePage({ params }: { params: { id: string }
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Último Contato</span>
-                  <span>{format(customer.lastContacted, 'PPP')}</span>
+                  <span>{format(toDate(customer.lastContacted), 'PPP', { locale: ptBR })}</span>
                 </div>
               </CardContent>
             </Card>
@@ -92,11 +120,16 @@ export default function CustomerProfilePage({ params }: { params: { id: string }
                           <p className="text-sm text-muted-foreground">{event.description}</p>
                           <div className="text-xs text-muted-foreground mt-1 flex justify-between">
                             <span>por {event.user}</span>
-                            <span>{format(event.date, 'PPp')}</span>
+                            <span>{format(event.date, 'PPp', { locale: ptBR })}</span>
                           </div>
                       </div>
                     </div>
                   ))}
+                   {timelineEvents.length === 0 && (
+                        <div className="text-center text-muted-foreground py-8">
+                            <p>Nenhuma atividade registrada ainda.</p>
+                        </div>
+                   )}
                 </div>
               </CardContent>
             </Card>

@@ -35,7 +35,7 @@ export type Customer = {
   name: string;
   email: string;
   company: string;
-  lastContacted: Date;
+  lastContacted: Date | Timestamp;
   status: 'Ativo' | 'Cancelado' | 'Inativo';
   avatar: string;
   phone: string;
