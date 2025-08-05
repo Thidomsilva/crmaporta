@@ -9,21 +9,24 @@ import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import AddLeadDialog from './add-lead-dialog';
 import { Badge } from '../ui/badge';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale/pt-BR';
 import { Input } from '../ui/input';
 import { Textarea } from '../ui/textarea';
 import { Timestamp } from 'firebase/firestore';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '../ui/alert-dialog';
 
 const columns: Lead['status'][] = ['Novo Lead', 'Indicação de Cliente', 'Reunião Agendada', 'Conta Aberta', 'Aporte Realizado', 'Declinou/Contato Futuro', 'Perdido'];
 
 const KanbanCard = ({ 
   lead,
   onUpdateLead,
+  onDeleteLead,
 }: { 
   lead: Lead,
-  onUpdateLead: (leadId: string, updatedLead: Partial<Lead>) => void 
+  onUpdateLead: (leadId: string, updatedLead: Partial<Lead>) => void,
+  onDeleteLead: (leadId: string) => void,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [newComment, setNewComment] = useState('');
@@ -118,7 +121,7 @@ const KanbanCard = ({
             </div>
           </DialogTitle>
         </DialogHeader>
-        <div className="space-y-4">
+        <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-2">
           {lead.status === 'Aporte Realizado' && (
              <div>
               <h3 className="text-sm font-medium text-muted-foreground mb-2">Valor do Aporte</h3>
@@ -142,7 +145,7 @@ const KanbanCard = ({
                     />
                   ) : (
                     <div>
-                      <p>{comment.text}</p>
+                      <p className="whitespace-pre-wrap">{comment.text}</p>
                       <p className="text-xs text-muted-foreground mt-1">{format(toDate(comment.date), 'PPp', { locale: ptBR })}</p>
                     </div>
                   )}
@@ -167,11 +170,17 @@ const KanbanCard = ({
               )}
             </div>
              <div className="mt-4 flex gap-2">
-                <Input 
+                <Textarea
                     value={newComment}
                     onChange={(e) => setNewComment(e.target.value)}
                     placeholder="Adicionar um novo comentário..."
-                    onKeyDown={(e) => e.key === 'Enter' && handleAddComment()}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter' && !e.shiftKey) {
+                            e.preventDefault();
+                            handleAddComment();
+                        }
+                    }}
+                    rows={2}
                 />
                 <Button onClick={handleAddComment} size="icon">
                     <Plus className="h-4 w-4" />
@@ -179,6 +188,33 @@ const KanbanCard = ({
             </div>
           </div>
         </div>
+        <DialogFooter className="pt-4 border-t">
+            <AlertDialog>
+                <AlertDialogTrigger asChild>
+                    <Button variant="destructive" className="w-full sm:w-auto">
+                        <Trash2 className="mr-2 h-4 w-4" />
+                        Excluir Lead
+                    </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                    <AlertDialogTitle>Você tem certeza?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        Esta ação não pode ser desfeita. Isso irá excluir permanentemente o lead e remover seus dados de nossos servidores.
+                    </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                    <AlertDialogAction onClick={() => {
+                        onDeleteLead(lead.id)
+                        setIsOpen(false)
+                    }}>
+                        Continuar
+                    </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
@@ -189,13 +225,15 @@ const KanbanColumn = ({
   leads,
   onDrop,
   onUpdateLead,
-  onAddLead
+  onAddLead,
+  onDeleteLead,
 }: {
   title: Lead['status'];
   leads: Lead[];
   onDrop: (status: Lead['status'], leadId: string, value?: number) => void;
   onUpdateLead: (leadId: string, updatedLead: Partial<Lead>) => void;
   onAddLead: (leadData: Omit<Lead, 'id' | 'openingDate' | 'comments' | 'avatar'>) => void;
+  onDeleteLead: (leadId: string) => void;
 }) => {
   const [isOver, setIsOver] = useState(false);
   const [isValueDialogOpen, setIsValueDialogOpen] = useState(false);
@@ -248,12 +286,12 @@ const KanbanColumn = ({
               <CardTitle className="text-base font-semibold">{title}</CardTitle>
               <Badge variant="secondary" className="rounded-full">{leads.length}</Badge>
             </div>
-            <AddLeadDialog status={title} onAddLead={onAddLead} />
+            <AddLeadDialog onAddLead={onAddLead} />
           </div>
         </CardHeader>
         <CardContent className="p-4 overflow-y-auto flex-1">
           {leads.map((lead) => (
-            <KanbanCard key={lead.id} lead={lead} onUpdateLead={onUpdateLead}/>
+            <KanbanCard key={lead.id} lead={lead} onUpdateLead={onUpdateLead} onDeleteLead={onDeleteLead} />
           ))}
         </CardContent>
       </div>
@@ -286,9 +324,10 @@ type KanbanBoardProps = {
     onDrop: (newStatus: Lead['status'], leadId: string, value?: number) => void;
     onUpdateLead: (leadId: string, updatedLead: Partial<Lead>) => void;
     onAddLead: (leadData: Omit<Lead, 'id' | 'openingDate' | 'comments' | 'avatar'>) => void;
+    onDeleteLead: (leadId: string) => void;
 }
 
-export default function KanbanBoard({ leads, onDrop, onUpdateLead, onAddLead }: KanbanBoardProps) {
+export default function KanbanBoard({ leads, onDrop, onUpdateLead, onAddLead, onDeleteLead }: KanbanBoardProps) {
 
   const groupedLeads = columns.map(status => ({
     status,
@@ -305,6 +344,7 @@ export default function KanbanBoard({ leads, onDrop, onUpdateLead, onAddLead }: 
           onDrop={onDrop}
           onUpdateLead={onUpdateLead}
           onAddLead={onAddLead}
+          onDeleteLead={onDeleteLead}
         />
       ))}
     </div>

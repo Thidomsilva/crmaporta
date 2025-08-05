@@ -1,6 +1,6 @@
 import { db } from '@/lib/firebase';
 import { Lead } from '@/lib/types';
-import { collection, getDocs, addDoc, updateDoc, doc, Timestamp, query, orderBy } from 'firebase/firestore';
+import { collection, getDocs, addDoc, updateDoc, doc, Timestamp, query, orderBy, deleteDoc } from 'firebase/firestore';
 
 const leadsCollection = collection(db, 'leads');
 
@@ -27,7 +27,11 @@ export async function addLead(leadData: Omit<Lead, 'id'>): Promise<Lead> {
         openingDate: Timestamp.fromDate(leadData.openingDate as Date),
         comments: leadData.comments.map(c => ({...c, date: Timestamp.fromDate(c.date as Date)}))
     });
-    return { id: docRef.id, ...leadData };
+    const newLeadData = {
+        ...leadData,
+        id: docRef.id,
+    }
+    return newLeadData as Lead;
 }
 
 export async function updateLead(leadId: string, updatedData: Partial<Lead>): Promise<void> {
@@ -49,4 +53,9 @@ export async function updateLead(leadId: string, updatedData: Partial<Lead>): Pr
     }
 
     await updateDoc(leadDoc, dataToUpdate);
+}
+
+export async function deleteLead(leadId: string): Promise<void> {
+    const leadDoc = doc(db, 'leads', leadId);
+    await deleteDoc(leadDoc);
 }

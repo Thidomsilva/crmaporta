@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
 import { Lead } from '@/lib/types';
 import React, { useEffect } from 'react';
-import { addLead, getLeads, updateLead } from '@/services/leadService';
+import { addLead, getLeads, updateLead, deleteLead } from '@/services/leadService';
 import { Toaster } from '@/components/ui/toaster';
 import { useToast } from '@/hooks/use-toast';
 
@@ -42,7 +42,7 @@ export default function DashboardPage() {
     };
     try {
       const addedLead = await addLead(newLead);
-      setLeads((prevLeads) => [...prevLeads, { ...addedLead, openingDate: new Date(), comments: [] }]);
+      setLeads((prevLeads) => [...prevLeads, addedLead]);
     } catch (error) {
        console.error("Error adding lead: ", error);
         toast({
@@ -70,6 +70,25 @@ export default function DashboardPage() {
         })
     }
   };
+  
+  const handleDeleteLead = async (leadId: string) => {
+    try {
+        await deleteLead(leadId);
+        setLeads(currentLeads => currentLeads.filter(lead => lead.id !== leadId));
+        toast({
+            title: "Oportunidade excluída",
+            description: "A oportunidade foi removida com sucesso.",
+        });
+    } catch (error) {
+        console.error("Error deleting lead: ", error);
+        toast({
+            title: "Erro ao excluir oportunidade",
+            description: "Não foi possível remover a oportunidade do banco de dados.",
+            variant: "destructive",
+        });
+    }
+  };
+
 
   const handleDrop = async (newStatus: Lead['status'], leadId: string, value?: number) => {
     const updateData: Partial<Lead> = { status: newStatus };
@@ -85,7 +104,7 @@ export default function DashboardPage() {
       <div className="flex flex-col h-[calc(100vh-4rem)]">
         <div className="flex items-center justify-between space-y-2 p-4 sm:p-8 border-b">
           <h1 className="text-3xl font-bold tracking-tight">Oportunidades</h1>
-          <AddLeadDialog status="Novo Lead" onAddLead={handleAddLead}>
+          <AddLeadDialog onAddLead={handleAddLead}>
             <Button size="sm" className="h-8 gap-1">
               <PlusCircle className="h-3.5 w-3.5" />
               <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
@@ -100,6 +119,7 @@ export default function DashboardPage() {
             onDrop={handleDrop}
             onUpdateLead={handleUpdateLead}
             onAddLead={handleAddLead}
+            onDeleteLead={handleDeleteLead}
           />
         </div>
       </div>
