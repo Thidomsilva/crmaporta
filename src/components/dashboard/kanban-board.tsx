@@ -11,11 +11,11 @@ import { Badge } from '../ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
 import { format } from 'date-fns';
-import { ptBR } from 'date-fns/locale/pt-BR';
+import { ptBR } from 'date-fns/locale';
 import { Input } from '../ui/input';
 import { Textarea } from '../ui/textarea';
 import { Timestamp } from 'firebase/firestore';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '../ui/alert-dialog';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger, AlertDialogFooter } from '../ui/alert-dialog';
 
 const columns: Lead['status'][] = ['Novo Lead', 'Indicação de Cliente', 'Reunião Agendada', 'Conta Aberta', 'Aporte Realizado', 'Declinou/Contato Futuro', 'Perdido'];
 
@@ -286,7 +286,7 @@ const KanbanColumn = ({
               <CardTitle className="text-base font-semibold">{title}</CardTitle>
               <Badge variant="secondary" className="rounded-full">{leads.length}</Badge>
             </div>
-            <AddLeadDialog onAddLead={onAddLead} />
+            <AddLeadDialog status={title} onAddLead={onAddLead} />
           </div>
         </CardHeader>
         <CardContent className="p-4 overflow-y-auto flex-1">
@@ -350,3 +350,5 @@ export default function KanbanBoard({ leads, onDrop, onUpdateLead, onAddLead, on
     </div>
   );
 }
+
+    
