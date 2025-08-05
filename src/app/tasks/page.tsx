@@ -1,7 +1,7 @@
 
 'use client';
 
-import { File, PlusCircle } from 'lucide-react';
+import { File } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -32,6 +32,34 @@ const statusColors = {
 const toDate = (date: Date | Timestamp): Date => {
     return date instanceof Timestamp ? date.toDate() : date;
 }
+
+const TaskTable = ({ tasks }: { tasks: Task[] }) => (
+  <Table>
+    <TableHeader>
+      <TableRow>
+        <TableHead>Tarefa</TableHead>
+        <TableHead>Status</TableHead>
+        <TableHead>Prioridade</TableHead>
+        <TableHead>Data de Vencimento</TableHead>
+      </TableRow>
+    </TableHeader>
+    <TableBody>
+      {tasks.map((task) => (
+        <TableRow key={task.id}>
+          <TableCell className="font-medium">{task.title}</TableCell>
+          <TableCell>
+            <Badge variant="outline" className={statusColors[task.status]}>{task.status}</Badge>
+          </TableCell>
+          <TableCell>
+            <Badge variant="outline" className={priorityColors[task.priority]}>{task.priority}</Badge>
+          </TableCell>
+          <TableCell>{formatDistanceToNow(toDate(task.dueDate), { addSuffix: true, locale: ptBR })}</TableCell>
+        </TableRow>
+      ))}
+    </TableBody>
+  </Table>
+);
+
 
 export default function TasksPage() {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -72,6 +100,10 @@ export default function TasksPage() {
     }
   };
 
+  const filteredTasks = (status: Task['status'] | 'all') => {
+    if (status === 'all') return tasks;
+    return tasks.filter(task => task.status === status);
+  }
 
   return (
     <MainLayout>
@@ -93,49 +125,44 @@ export default function TasksPage() {
                 <AddTaskDialog onAddTask={handleAddTask} />
               </div>
             </div>
-            <TabsContent value="all">
-              <Card>
+            <Card className="mt-4">
+              <TabsContent value="all">
                 <CardHeader>
-                  <CardTitle>Tarefas</CardTitle>
+                  <CardTitle>Todas as Tarefas</CardTitle>
                   <CardDescription>Gerencie suas tarefas e mantenha-se em dia com seu trabalho.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Tarefa</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead>Prioridade</TableHead>
-                        <TableHead>Data de Vencimento</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {tasks.map((task) => (
-                        <TableRow key={task.id}>
-                          <TableCell className="font-medium">{task.title}</TableCell>
-                          <TableCell>
-                            <Badge variant="outline" className={statusColors[task.status]}>{task.status}</Badge>
-                          </TableCell>
-                          <TableCell>
-                            <Badge variant="outline" className={priorityColors[task.priority]}>{task.priority}</Badge>
-                          </TableCell>
-                          <TableCell>{formatDistanceToNow(toDate(task.dueDate), { addSuffix: true, locale: ptBR })}</TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
+                  <TaskTable tasks={filteredTasks('all')} />
                 </CardContent>
-              </Card>
-            </TabsContent>
-             <TabsContent value="to-do">
-                {/* Content for "A Fazer" tab */}
-             </TabsContent>
+              </TabsContent>
+              <TabsContent value="to-do">
+                 <CardHeader>
+                  <CardTitle>A Fazer</CardTitle>
+                  <CardDescription>Tarefas que ainda não foram iniciadas.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <TaskTable tasks={filteredTasks('A Fazer')} />
+                </CardContent>
+              </TabsContent>
               <TabsContent value="in-progress">
-                {/* Content for "Em Progresso" tab */}
+                 <CardHeader>
+                  <CardTitle>Em Progresso</CardTitle>
+                  <CardDescription>Tarefas que estão sendo trabalhadas no momento.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <TaskTable tasks={filteredTasks('Em Progresso')} />
+                </CardContent>
               </TabsContent>
               <TabsContent value="done">
-                {/* Content for "Concluídas" tab */}
+                 <CardHeader>
+                  <CardTitle>Concluídas</CardTitle>
+                  <CardDescription>Tarefas que já foram finalizadas.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <TaskTable tasks={filteredTasks('Concluído')} />
+                </CardContent>
               </TabsContent>
+            </Card>
           </Tabs>
         </main>
       </div>
