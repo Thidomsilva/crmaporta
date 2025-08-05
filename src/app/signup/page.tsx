@@ -18,7 +18,7 @@ export default function SignupPage() {
     const [lastName, setLastName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const { signup, loginWithGoogle } = useAuth();
+    const { signup } = useAuth();
     const router = useRouter();
     const { toast } = useToast();
 
@@ -36,20 +36,6 @@ export default function SignupPage() {
             })
         }
     };
-    
-    const handleGoogleLogin = async () => {
-        try {
-            await loginWithGoogle();
-            router.push('/');
-        } catch (error) {
-            console.error("Failed to login with Google", error);
-             toast({
-                title: 'Falha no login com Google',
-                description: 'Não foi possível autenticar com o Google.',
-                variant: 'destructive'
-            })
-        }
-    }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
@@ -87,9 +73,6 @@ export default function SignupPage() {
                 </Button>
               </div>
             </form>
-            <Button variant="outline" className="w-full mt-4" onClick={handleGoogleLogin}>
-              Cadastre-se com o Google
-            </Button>
           <div className="mt-4 text-center text-sm">
             Já tem uma conta?{' '}
             <Link href="/login" className="underline">
