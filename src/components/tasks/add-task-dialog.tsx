@@ -33,6 +33,7 @@ export default function AddTaskDialog({ onAddTask }: AddTaskDialogProps) {
   const [status, setStatus] = useState<Task['status']>('A Fazer');
   const [priority, setPriority] = useState<Task['priority']>('Média');
   const [dueDate, setDueDate] = useState<Date | undefined>();
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
 
   const handleSubmit = () => {
     if (title && dueDate) {
@@ -49,6 +50,13 @@ export default function AddTaskDialog({ onAddTask }: AddTaskDialogProps) {
       setDueDate(undefined);
     }
   };
+
+  const handleDateSelect = (date: Date | undefined) => {
+    setDueDate(date);
+    setIsCalendarOpen(false);
+  }
+
+  const isSaveDisabled = !title || !dueDate;
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
@@ -106,7 +114,7 @@ export default function AddTaskDialog({ onAddTask }: AddTaskDialogProps) {
             <Label htmlFor="dueDate" className="text-right">
               Data de Venc.
             </Label>
-            <Popover>
+            <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
               <PopoverTrigger asChild>
                 <Button
                   variant={"outline"}
@@ -123,7 +131,7 @@ export default function AddTaskDialog({ onAddTask }: AddTaskDialogProps) {
                 <Calendar
                   mode="single"
                   selected={dueDate}
-                  onSelect={setDueDate}
+                  onSelect={handleDateSelect}
                   initialFocus
                 />
               </PopoverContent>
@@ -131,7 +139,7 @@ export default function AddTaskDialog({ onAddTask }: AddTaskDialogProps) {
           </div>
         </div>
         <DialogFooter>
-          <Button type="submit" onClick={handleSubmit}>Salvar Tarefa</Button>
+          <Button type="submit" onClick={handleSubmit} disabled={isSaveDisabled}>Salvar Tarefa</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
