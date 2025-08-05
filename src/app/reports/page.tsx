@@ -1,7 +1,6 @@
 
 'use client';
 
-import MainLayout from '@/components/main-layout';
 import ConversionFunnel from '@/components/reports/conversion-funnel';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import AddLeadDialog from '@/components/dashboard/add-lead-dialog';
@@ -84,7 +83,7 @@ export default function ReportsPage() {
 
 
   return (
-    <MainLayout>
+    <>
       <div className="flex-1 space-y-4 p-4 sm:p-8">
         <div className="flex items-center justify-between space-y-2">
           <div>
@@ -136,6 +135,6 @@ export default function ReportsPage() {
             </Card>
         </div>
       </div>
-    </MainLayout>
+    </>
   );
 }

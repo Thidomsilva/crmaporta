@@ -6,7 +6,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import MainLayout from '@/components/main-layout';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { format } from 'date-fns';
 import Link from 'next/link';
@@ -136,7 +135,7 @@ export default function CustomersPage() {
   }
 
   return (
-    <MainLayout>
+    <>
       <div className="flex-1 space-y-4 p-4 sm:p-8">
         <div className="flex items-center justify-between space-y-2">
             <div>
@@ -241,6 +240,6 @@ export default function CustomersPage() {
         onUpdateCustomer={handleUpdateCustomer}
         editingCustomer={editingCustomer}
       />
-    </MainLayout>
+    </>
   );
 }

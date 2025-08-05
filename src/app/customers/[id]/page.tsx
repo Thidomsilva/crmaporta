@@ -1,7 +1,6 @@
 
 'use client';
 
-import MainLayout from '@/components/main-layout';
 import { notFound } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -80,7 +79,7 @@ export default function CustomerProfilePage({ params }: { params: { id: string }
 
   if (customer === undefined) {
     // Loading state
-    return <MainLayout><div>Carregando...</div></MainLayout>
+    return <div>Carregando...</div>
   }
 
   if (customer === null) {
@@ -88,7 +87,7 @@ export default function CustomerProfilePage({ params }: { params: { id: string }
   }
 
   return (
-    <MainLayout>
+    <>
       <div className="flex-1 space-y-4 p-4 sm:p-8">
         <div className="grid gap-4 md:grid-cols-3">
           <div className="md:col-span-1 space-y-4">
@@ -171,6 +170,6 @@ export default function CustomerProfilePage({ params }: { params: { id: string }
           </div>
         </div>
       </div>
-    </MainLayout>
+    </>
   );
 }

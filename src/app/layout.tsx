@@ -1,8 +1,10 @@
+
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
 import { AuthProvider } from '@/context/auth-context';
+import AppLayout from './app-layout';
 
 export const metadata: Metadata = {
   title: 'AportaCRM',
@@ -23,9 +25,10 @@ export default function RootLayout({
       </head>
       <body className={cn('font-body antialiased', 'min-h-screen bg-background font-sans')}>
         <AuthProvider>
-            {children}
+            <AppLayout>{children}</AppLayout>
             <Toaster />
         </AuthProvider>
       </body>
     </html>
   );
+}

@@ -1,7 +1,6 @@
 
 'use client';
 
-import MainLayout from '@/components/main-layout';
 import KanbanBoard from '@/components/dashboard/kanban-board';
 import AddLeadDialog from '@/components/dashboard/add-lead-dialog';
 import { Button } from '@/components/ui/button';
@@ -106,7 +105,7 @@ export default function DashboardPage() {
 
 
   return (
-    <MainLayout>
+    <>
       <div className="flex flex-col h-[calc(100vh-4rem)]">
         <div className="flex items-center justify-between space-y-2 p-4 sm:p-8 border-b">
           <h1 className="text-3xl font-bold tracking-tight">Oportunidades</h1>
@@ -129,6 +128,6 @@ export default function DashboardPage() {
           />
         </div>
       </div>
-    </MainLayout>
+    </>
   );
 }

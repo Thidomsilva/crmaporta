@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import MainLayout from '@/components/main-layout';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import AddTaskDialog from '@/components/tasks/add-task-dialog';
@@ -205,7 +204,7 @@ export default function TasksPage() {
   }
 
   return (
-    <MainLayout>
+    <>
       <div className="flex-1 space-y-4 p-4 sm:p-8">
         <main className="grid flex-1 items-start gap-4 sm:py-0 md:gap-8">
           <Tabs defaultValue="all">
@@ -275,6 +274,6 @@ export default function TasksPage() {
         onUpdateTask={handleUpdateTask}
         editingTask={editingTask}
       />
-    </MainLayout>
+    </>
   );
 }
