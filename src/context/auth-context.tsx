@@ -58,7 +58,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     try {
         return await signInWithEmailAndPassword(auth, email, pass);
     } catch(error: any) {
-        if(error.code === 'auth/user-not-found') {
+        if(error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
             const usersRef = collection(db, 'users');
             const q = query(usersRef, where("email", "==", email));
             const querySnapshot = await getDocs(q);
@@ -106,11 +106,26 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
 
     // 2. If pre-registered, create the user in Firebase Auth
-    const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
-    const firebaseUser = userCredential.user;
+    let userCredential;
+    try {
+        userCredential = await createUserWithEmailAndPassword(auth, email, pass);
+    } catch (error: any) {
+        if (error.code === 'auth/email-already-in-use') {
+            // This case handles if the user was created in Auth but Firestore update failed.
+            // We can try to log them in to get their credential and proceed.
+            try {
+                userCredential = await signInWithEmailAndPassword(auth, email, pass);
+            } catch (signInError) {
+                 throw new Error("Este e-mail já está em uso, mas a senha está incorreta. Se você já se cadastrou, tente fazer login. Se esqueceu sua senha, use a opção de recuperação.");
+            }
+        } else {
+            // Re-throw other errors
+            throw error;
+        }
+    }
     
+    const firebaseUser = userCredential.user;
     await updateProfile(firebaseUser, { displayName: name });
-
 
     // 3. Update the existing user document in Firestore with the new Firebase Auth UID
     const userDocRef = doc(db, 'users', userDoc.id);
